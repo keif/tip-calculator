@@ -1,7 +1,7 @@
 # Shared calculation test cases
 
 Both apps implement the same tip model in different languages
-([`useTipCalculator.ts`](src/hooks/useTipCalculator.ts) and
+([`calculateTip.ts`](src/utils/calculateTip.ts) and
 [`TipCalculator.swift`](TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift)).
 This table is the single source of truth for what that model should produce. Any
 change to the calculation must keep both implementations passing every row here.

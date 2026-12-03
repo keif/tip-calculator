@@ -25,7 +25,8 @@ tip-calculator/
 ├── App.tsx                     # React Native root component
 ├── src/                        # React Native app source
 │   ├── components/             # BillInput, TipSlider, RoundingPicker, ResultsCard
-│   ├── hooks/useTipCalculator.ts   # Core calculation logic
+│   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
+│   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types
 │   └── constants/              # Slider limits, rounding options
@@ -44,19 +45,21 @@ Both apps compute the tip identically. The rounding **target** decides what gets
 - **Round the total:** round `bill + rawTip`, clamp it to at least `bill`, then derive `tip = total − bill`.
 
 A 0% tip forces the rounding mode to `Exact` in either case. See
-[`src/hooks/useTipCalculator.ts`](src/hooks/useTipCalculator.ts) (TypeScript) and
+[`src/utils/calculateTip.ts`](src/utils/calculateTip.ts) (TypeScript) and
 [`TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift`](TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift)
 (Swift) for the two implementations.
 
 Because the logic lives in two languages, [`TESTCASES.md`](TESTCASES.md) holds a
 shared table of worked examples (inputs → expected tip/total) that both
-implementations are expected to satisfy.
+implementations are expected to satisfy. The React Native side runs it as a Jest
+suite ([`calculateTip.test.ts`](src/utils/__tests__/calculateTip.test.ts)); the
+Swift side doesn't have executable tests yet.
 
 ---
 
 ## React Native app (Expo)
 
-**Stack:** Expo `~54`, React Native `0.81`, React `19`, TypeScript. State is plain
+**Stack:** Expo `~57`, React Native `0.86`, React `19`, TypeScript. State is plain
 `useState` — the app is small enough not to need a state library.
 
 ### Prerequisites
@@ -78,6 +81,15 @@ npm run ios       # open in the iOS simulator
 npm run android   # open in the Android emulator
 npm run web       # run in the browser
 ```
+
+### Test
+
+```bash
+npm test          # Jest unit tests for the calculation model
+npx tsc --noEmit  # type check
+```
+
+CI runs both on every pull request.
 
 ---
 
@@ -134,5 +146,5 @@ xcrun simctl launch booted com.tipcalculator.watchapp
 ## Status
 
 Early proof of concept. Both apps implement the full calculation flow; remaining
-work (App Store prep, app icon, cross-device watch layout polish, tests) is tracked
+work (App Store prep, app icon, cross-device watch layout polish, Swift tests) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
