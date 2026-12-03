@@ -18,9 +18,30 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tipcalculator.watchapp
         PRODUCT_NAME: Tip Calculator
+        # Stable module name for `@testable import` (PRODUCT_NAME has a space).
+        PRODUCT_MODULE_NAME: TipCalculatorWatch
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 5.0
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_WKWatchOnly: YES
+    scheme:
+      testTargets:
+        - TipCalculatorWatchTests
+
+  TipCalculatorWatchTests:
+    type: bundle.unit-test
+    platform: watchOS
+    sources:
+      - TipCalculatorWatchTests
+    dependencies:
+      - target: TipCalculatorWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tipcalculator.watchapp.tests
+        # XcodeGen derives TEST_HOST from the target name; the app is built as
+        # "Tip Calculator.app", so point at it explicitly.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tip Calculator.app/Tip Calculator"
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0

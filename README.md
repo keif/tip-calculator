@@ -51,9 +51,10 @@ A 0% tip forces the rounding mode to `Exact` in either case. See
 
 Because the logic lives in two languages, [`TESTCASES.md`](TESTCASES.md) holds a
 shared table of worked examples (inputs → expected tip/total) that both
-implementations are expected to satisfy. The React Native side runs it as a Jest
-suite ([`calculateTip.test.ts`](src/utils/__tests__/calculateTip.test.ts)); the
-Swift side doesn't have executable tests yet.
+implementations are expected to satisfy. Both sides run it as tests: a Jest suite
+([`calculateTip.test.ts`](src/utils/__tests__/calculateTip.test.ts)) and an XCTest
+case ([`TipCalculatorTests.swift`](TipCalculatorWatch/TipCalculatorWatchTests/TipCalculatorTests.swift)).
+Change a row in the table, then update both.
 
 ---
 
@@ -141,10 +142,22 @@ xcrun simctl install booted "build/Debug-watchsimulator/Tip Calculator.app"
 xcrun simctl launch booted com.tipcalculator.watchapp
 ```
 
+### Test
+
+Runs the `TESTCASES.md` table against `TipCalculator.swift` (⌘U in Xcode, or from
+the command line, substituting any watch simulator you have):
+
+```bash
+xcodebuild test -project TipCalculatorWatch.xcodeproj -scheme TipCalculatorWatch \
+  -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)'
+```
+
+CI doesn't run these yet; run them locally before changing the Swift model.
+
 ---
 
 ## Status
 
 Early proof of concept. Both apps implement the full calculation flow; remaining
-work (App Store prep, app icon, cross-device watch layout polish, Swift tests) is tracked
+work (App Store prep, app icon, cross-device watch layout polish, watch tests in CI) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
