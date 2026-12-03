@@ -147,7 +147,9 @@ struct ResultsView: View {
     @FocusState private var isTipFocused: Bool
 
     var body: some View {
-        VStack(spacing: 8) {
+        // The Each row only shows when splitting; tighten the spacing then so
+        // the extra row still fits under the title on the 40mm watch.
+        VStack(spacing: calculator.people > 1 ? 3 : 8) {
             HStack {
                 Text("Bill")
                     .foregroundColor(.secondary)
