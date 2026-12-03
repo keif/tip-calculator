@@ -15,4 +15,11 @@ export const ROUNDING_OPTIONS: { label: string; value: import('../types').Roundi
 export const ROUNDING_TARGET_OPTIONS: { label: string; value: import('../types').RoundingTarget }[] = [
   { label: 'Tip', value: 'tip' },
   { label: 'Total', value: 'total' },
+  { label: 'Per person', value: 'person' },
 ];
+
+export const PEOPLE = {
+  MIN: 1,
+  MAX: 20,
+  DEFAULT: 1,
+} as const;

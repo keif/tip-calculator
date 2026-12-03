@@ -147,7 +147,9 @@ struct ResultsView: View {
     @FocusState private var isTipFocused: Bool
 
     var body: some View {
-        VStack(spacing: 8) {
+        // The Each row only shows when splitting; tighten the spacing then so
+        // the extra row still fits under the title on the 40mm watch.
+        VStack(spacing: calculator.people > 1 ? 3 : 8) {
             HStack {
                 Text("Bill")
                     .foregroundColor(.secondary)
@@ -205,6 +207,16 @@ struct ResultsView: View {
                     .fontWeight(.bold)
                     .foregroundColor(.green)
             }
+
+            if calculator.people > 1 {
+                HStack {
+                    Text("Each (\(calculator.people))")
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text("$\(calculator.perPersonAmount, specifier: "%.2f")")
+                        .fontWeight(.semibold)
+                }
+            }
         }
         .padding(.horizontal)
         .navigationTitle("Result")
@@ -241,6 +253,12 @@ struct SettingsView: View {
                     ForEach(RoundingMode.allCases, id: \.self) { mode in
                         Text(mode.rawValue).tag(mode)
                     }
+                }
+            }
+
+            Section("Split") {
+                Stepper(value: $calculator.people, in: TipCalculator.peopleRange) {
+                    Text(calculator.people == 1 ? "1 person" : "\(calculator.people) people")
                 }
             }
         }

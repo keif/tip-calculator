@@ -10,39 +10,50 @@ enum RoundingMode: String, CaseIterable {
 enum RoundingTarget: String, CaseIterable {
     case tip = "Tip"
     case total = "Total"
+    case person = "Per person"
 }
 
+/// Tip model for the watch. Must stay in sync with src/utils/calculateTip.ts;
+/// TESTCASES.md is the contract both implement.
 class TipCalculator: ObservableObject {
+    static let peopleRange = 1...20
+
     @Published var billAmount: Double = 0
     @Published var tipPercentage: Double = 20
     @Published var roundingMode: RoundingMode = .none
     @Published var roundingTarget: RoundingTarget = .tip
+    @Published var people: Int = 1
 
-    var tipAmount: Double {
-        let rawTip = billAmount * (tipPercentage / 100)
+    var tipAmount: Double { result.tip }
+    var totalAmount: Double { result.total }
+    /// What each person pays: total / people, rounded up to the cent.
+    var perPersonAmount: Double { result.perPerson }
+
+    private var result: (tip: Double, total: Double, perPerson: Double) {
+        let bill = billAmount
+        let rawTip = bill * (tipPercentage / 100)
+        // Fewer than 1 person would divide by zero; treat it as 1.
+        let headcount = Double(max(1, people))
 
         // Don't apply rounding if tip is 0
-        let effectiveMode = tipPercentage == 0 ? .none : roundingMode
+        let mode = tipPercentage == 0 ? .none : roundingMode
 
-        if roundingTarget == .tip {
-            return applyRounding(rawTip, mode: effectiveMode)
-        } else {
-            // When rounding total, calculate tip from rounded total
-            let rawTotal = billAmount + rawTip
-            let roundedTotal = max(billAmount, applyRounding(rawTotal, mode: effectiveMode))
-            return roundedTotal - billAmount
+        let total: Double
+        switch roundingTarget {
+        case .tip:
+            let tip = applyRounding(rawTip, mode: mode)
+            return (tip, bill + tip, ceilToCent((bill + tip) / headcount))
+        case .total:
+            // Never round below the bill (tip can't be negative)
+            total = max(bill, applyRounding(bill + rawTip, mode: mode))
+        case .person:
+            // Round each share, never below that person's share of the bill.
+            // (bill / n) * n can land a hair under bill, so clamp the total too.
+            let share = max(bill / headcount, applyRounding((bill + rawTip) / headcount, mode: mode))
+            total = max(bill, share * headcount)
         }
-    }
 
-    var totalAmount: Double {
-        if roundingTarget == .tip {
-            return billAmount + tipAmount
-        } else {
-            let rawTip = billAmount * (tipPercentage / 100)
-            let rawTotal = billAmount + rawTip
-            let effectiveMode = tipPercentage == 0 ? .none : roundingMode
-            return max(billAmount, applyRounding(rawTotal, mode: effectiveMode))
-        }
+        return (total - bill, total, ceilToCent(total / headcount))
     }
 
     private func applyRounding(_ value: Double, mode: RoundingMode) -> Double {
@@ -56,5 +67,14 @@ class TipCalculator: ObservableObject {
         case .standard:
             return round(value)
         }
+    }
+
+    /// Rounds up to the next cent. The epsilon absorbs float noise such as
+    /// 2.95 * 100 == 295.00000000000006, which a bare ceil would make 2.96.
+    /// Clamped at 0 so a zero total doesn't format as "-0.00". Note Swift's
+    /// max(0, -0.0) returns -0.0 (unlike JS Math.max), hence the explicit check.
+    private func ceilToCent(_ value: Double) -> Double {
+        let cents = ceil(value * 100 - 1e-6)
+        return cents <= 0 ? 0 : cents / 100
     }
 }
