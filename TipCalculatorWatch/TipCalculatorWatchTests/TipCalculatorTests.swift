@@ -8,63 +8,103 @@ final class TipCalculatorTests: XCTestCase {
         let row: Int
         let bill: Double
         let tipPercent: Double
+        let people: Int
         let target: RoundingTarget
         let mode: RoundingMode
-        let expectedTip: Double
-        let expectedTotal: Double
+        let tip: Double
+        let total: Double
+        let each: Double
     }
 
     private let cases: [Case] = [
-        Case(row: 1, bill: 40.00, tipPercent: 20, target: .tip, mode: .none, expectedTip: 8.00, expectedTotal: 48.00),
-        Case(row: 2, bill: 40.00, tipPercent: 18, target: .tip, mode: .none, expectedTip: 7.20, expectedTotal: 47.20),
-        Case(row: 3, bill: 40.00, tipPercent: 18, target: .tip, mode: .up, expectedTip: 8.00, expectedTotal: 48.00),
-        Case(row: 4, bill: 40.00, tipPercent: 18, target: .tip, mode: .down, expectedTip: 7.00, expectedTotal: 47.00),
-        Case(row: 5, bill: 40.00, tipPercent: 18, target: .tip, mode: .standard, expectedTip: 7.00, expectedTotal: 47.00),
-        Case(row: 6, bill: 40.00, tipPercent: 19, target: .tip, mode: .standard, expectedTip: 8.00, expectedTotal: 48.00),
-        Case(row: 7, bill: 42.75, tipPercent: 20, target: .total, mode: .none, expectedTip: 8.55, expectedTotal: 51.30),
-        Case(row: 8, bill: 42.75, tipPercent: 20, target: .total, mode: .up, expectedTip: 9.25, expectedTotal: 52.00),
-        Case(row: 9, bill: 42.75, tipPercent: 20, target: .total, mode: .down, expectedTip: 8.25, expectedTotal: 51.00),
-        Case(row: 10, bill: 42.75, tipPercent: 20, target: .total, mode: .standard, expectedTip: 8.25, expectedTotal: 51.00),
-        Case(row: 11, bill: 50.40, tipPercent: 0, target: .total, mode: .up, expectedTip: 0.00, expectedTotal: 50.40),
-        Case(row: 12, bill: 5.90, tipPercent: 1, target: .total, mode: .down, expectedTip: 0.00, expectedTotal: 5.90),
-        Case(row: 13, bill: 100.00, tipPercent: 0, target: .tip, mode: .up, expectedTip: 0.00, expectedTotal: 100.00),
-        // Row 14 is an empty bill. The watch keypad builds the bill from integer
-        // cents, so "empty" reaches the model as 0 rather than as a string.
-        Case(row: 14, bill: 0, tipPercent: 20, target: .tip, mode: .none, expectedTip: 0.00, expectedTotal: 0.00),
+        Case(row: 1, bill: 40.00, tipPercent: 20, people: 1, target: .tip, mode: .none, tip: 8.00, total: 48.00, each: 48.00),
+        Case(row: 2, bill: 40.00, tipPercent: 18, people: 1, target: .tip, mode: .none, tip: 7.20, total: 47.20, each: 47.20),
+        Case(row: 3, bill: 40.00, tipPercent: 18, people: 1, target: .tip, mode: .up, tip: 8.00, total: 48.00, each: 48.00),
+        Case(row: 4, bill: 40.00, tipPercent: 18, people: 1, target: .tip, mode: .down, tip: 7.00, total: 47.00, each: 47.00),
+        Case(row: 5, bill: 40.00, tipPercent: 18, people: 1, target: .tip, mode: .standard, tip: 7.00, total: 47.00, each: 47.00),
+        Case(row: 6, bill: 40.00, tipPercent: 19, people: 1, target: .tip, mode: .standard, tip: 8.00, total: 48.00, each: 48.00),
+        Case(row: 7, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .none, tip: 8.55, total: 51.30, each: 51.30),
+        Case(row: 8, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .up, tip: 9.25, total: 52.00, each: 52.00),
+        Case(row: 9, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .down, tip: 8.25, total: 51.00, each: 51.00),
+        Case(row: 10, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .standard, tip: 8.25, total: 51.00, each: 51.00),
+        Case(row: 11, bill: 50.40, tipPercent: 0, people: 1, target: .total, mode: .up, tip: 0.00, total: 50.40, each: 50.40),
+        Case(row: 12, bill: 5.90, tipPercent: 1, people: 1, target: .total, mode: .down, tip: 0.00, total: 5.90, each: 5.90),
+        Case(row: 13, bill: 100.00, tipPercent: 0, people: 1, target: .tip, mode: .up, tip: 0.00, total: 100.00, each: 100.00),
+        // Rows 14 and 24 are an empty bill. The watch keypad builds the bill from
+        // integer cents, so "empty" reaches the model as 0 rather than as a string.
+        Case(row: 14, bill: 0, tipPercent: 20, people: 1, target: .tip, mode: .none, tip: 0.00, total: 0.00, each: 0.00),
+        Case(row: 15, bill: 42.75, tipPercent: 20, people: 3, target: .total, mode: .none, tip: 8.55, total: 51.30, each: 17.10),
+        Case(row: 16, bill: 42.75, tipPercent: 20, people: 3, target: .total, mode: .up, tip: 9.25, total: 52.00, each: 17.34),
+        Case(row: 17, bill: 100.00, tipPercent: 18, people: 3, target: .tip, mode: .none, tip: 18.00, total: 118.00, each: 39.34),
+        Case(row: 18, bill: 42.75, tipPercent: 20, people: 3, target: .person, mode: .up, tip: 11.25, total: 54.00, each: 18.00),
+        Case(row: 19, bill: 42.75, tipPercent: 20, people: 3, target: .person, mode: .down, tip: 8.25, total: 51.00, each: 17.00),
+        Case(row: 20, bill: 42.75, tipPercent: 20, people: 2, target: .person, mode: .standard, tip: 9.25, total: 52.00, each: 26.00),
+        Case(row: 21, bill: 42.75, tipPercent: 20, people: 3, target: .person, mode: .none, tip: 8.55, total: 51.30, each: 17.10),
+        Case(row: 22, bill: 5.90, tipPercent: 1, people: 2, target: .person, mode: .down, tip: 0.00, total: 5.90, each: 2.95),
+        Case(row: 23, bill: 50.40, tipPercent: 0, people: 4, target: .person, mode: .up, tip: 0.00, total: 50.40, each: 12.60),
+        Case(row: 24, bill: 0, tipPercent: 20, people: 3, target: .person, mode: .up, tip: 0.00, total: 0.00, each: 0.00),
+        Case(row: 25, bill: 40.00, tipPercent: 20, people: 0, target: .tip, mode: .none, tip: 8.00, total: 48.00, each: 48.00),
     ]
 
     /// 40 * 0.18 is 7.200000000000001 in binary floating point; see TESTCASES.md.
     private let accuracy = 1e-9
 
-    private func calculator(bill: Double, tipPercent: Double, target: RoundingTarget, mode: RoundingMode) -> TipCalculator {
+    private func calculator(bill: Double, tipPercent: Double, people: Int = 1,
+                            target: RoundingTarget, mode: RoundingMode) -> TipCalculator {
         let calc = TipCalculator()
         calc.billAmount = bill
         calc.tipPercentage = tipPercent
+        calc.people = people
         calc.roundingTarget = target
         calc.roundingMode = mode
         return calc
     }
 
     func testTestCasesTable() {
+        XCTAssertEqual(cases.count, 25, "keep in step with TESTCASES.md")
         for c in cases {
-            let calc = calculator(bill: c.bill, tipPercent: c.tipPercent, target: c.target, mode: c.mode)
-            XCTAssertEqual(calc.tipAmount, c.expectedTip, accuracy: accuracy, "row \(c.row) tip")
-            XCTAssertEqual(calc.totalAmount, c.expectedTotal, accuracy: accuracy, "row \(c.row) total")
+            let calc = calculator(bill: c.bill, tipPercent: c.tipPercent, people: c.people, target: c.target, mode: c.mode)
+            XCTAssertEqual(calc.tipAmount, c.tip, accuracy: accuracy, "row \(c.row) tip")
+            XCTAssertEqual(calc.totalAmount, c.total, accuracy: accuracy, "row \(c.row) total")
+            XCTAssertEqual(calc.perPersonAmount, c.each, accuracy: accuracy, "row \(c.row) each")
         }
     }
 
-    func testTipNeverNegativeAndTotalIsBillPlusTip() {
+    func testInvariantsForEveryBillTipAndHeadcount() {
         for target in RoundingTarget.allCases {
             for mode in RoundingMode.allCases {
                 for bill in [0.01, 0.99, 5.90, 19.99, 123.45] {
                     for pct in [0.0, 1, 15, 18, 22, 50] {
-                        let calc = calculator(bill: bill, tipPercent: pct, target: target, mode: mode)
-                        let label = "\(target)/\(mode) bill \(bill) @ \(pct)%"
-                        XCTAssertGreaterThanOrEqual(calc.tipAmount, 0, label)
-                        XCTAssertEqual(calc.totalAmount, bill + calc.tipAmount, accuracy: accuracy, label)
+                        for people in [1, 2, 3, 7, 20] {
+                            let calc = calculator(bill: bill, tipPercent: pct, people: people, target: target, mode: mode)
+                            let label = "\(target)/\(mode) bill \(bill) @ \(pct)% ÷ \(people)"
+                            // Tip is never negative, and total = bill + tip.
+                            XCTAssertGreaterThanOrEqual(calc.tipAmount, 0, label)
+                            XCTAssertEqual(calc.totalAmount, bill + calc.tipAmount, accuracy: accuracy, label)
+                            // Each pays is a whole number of cents...
+                            let cents = calc.perPersonAmount * 100
+                            XCTAssertEqual(cents, cents.rounded(), accuracy: 1e-6, label)
+                            // ...covers the total, and overpays by less than one cent per person.
+                            let collected = calc.perPersonAmount * Double(people)
+                            XCTAssertGreaterThanOrEqual(collected, calc.totalAmount - accuracy, label)
+                            XCTAssertLessThan(collected - calc.totalAmount, Double(people) * 0.01, label)
+                        }
                     }
                 }
             }
         }
+    }
+
+    func testNegativeHeadcountIsTreatedAsOne() {
+        let negative = calculator(bill: 40, tipPercent: 20, people: -3, target: .person, mode: .up)
+        let one = calculator(bill: 40, tipPercent: 20, people: 1, target: .person, mode: .up)
+        XCTAssertEqual(negative.totalAmount, one.totalAmount)
+        XCTAssertEqual(negative.perPersonAmount, one.perPersonAmount)
+    }
+
+    func testZeroTotalIsNotNegativeZero() {
+        let calc = calculator(bill: 0, tipPercent: 20, people: 3, target: .person, mode: .up)
+        XCTAssertEqual(String(format: "%.2f", calc.perPersonAmount), "0.00")
+        XCTAssertEqual(String(format: "%.2f", calc.tipAmount), "0.00")
     }
 }

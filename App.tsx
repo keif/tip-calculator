@@ -10,7 +10,7 @@ import {
   Keyboard,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import { BillInput, TipSlider, RoundingPicker, ResultsCard } from './src/components';
+import { BillInput, TipSlider, PeopleStepper, RoundingPicker, ResultsCard } from './src/components';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
 
 export default function App() {
@@ -23,8 +23,11 @@ export default function App() {
     setRoundingMode,
     roundingTarget,
     setRoundingTarget,
+    people,
+    setPeople,
     tipAmount,
     totalAmount,
+    perPersonAmount,
   } = useTipCalculator();
 
   return (
@@ -46,6 +49,8 @@ export default function App() {
 
                 <TipSlider value={tipPercentage} onValueChange={setTipPercentage} />
 
+                <PeopleStepper value={people} onValueChange={setPeople} />
+
                 <RoundingPicker
                   mode={roundingMode}
                   onModeChange={setRoundingMode}
@@ -53,7 +58,12 @@ export default function App() {
                   onTargetChange={setRoundingTarget}
                 />
 
-                <ResultsCard tipAmount={tipAmount} totalAmount={totalAmount} />
+                <ResultsCard
+                  tipAmount={tipAmount}
+                  totalAmount={totalAmount}
+                  perPersonAmount={perPersonAmount}
+                  people={people}
+                />
               </View>
             </ScrollView>
           </TouchableWithoutFeedback>

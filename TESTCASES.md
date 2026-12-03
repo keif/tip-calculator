@@ -13,8 +13,9 @@ change to the calculation must keep both implementations passing every row here.
 - **Round What = Total:** round `bill + rawTip`, clamp to at least `bill`, then
   `tip = total − bill`.
 - **Round What = Per person:** round each person's share `(bill + rawTip) / people`,
-  clamp it to at least `bill / people`, then `total = share × people` and
-  `tip = total − bill`. Rounding applies per head, so the group total can rise by
+  clamp it to at least `bill / people`, then `total = share × people` (clamped to
+  at least `bill`, since `(bill / people) × people` can land a hair under `bill` in
+  floating point and show a `-0.00` tip) and `tip = total − bill`. Rounding applies per head, so the group total can rise by
   up to `people − 1` dollars over rounding the total once.
 - **Round How:** `Exact` (no rounding), `Up` (ceiling), `Down` (floor),
   `Standard` (nearest).

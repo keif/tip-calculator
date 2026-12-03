@@ -4,9 +4,11 @@ import { View, Text, StyleSheet } from 'react-native';
 interface ResultsCardProps {
   tipAmount: number;
   totalAmount: number;
+  perPersonAmount: number;
+  people: number;
 }
 
-export function ResultsCard({ tipAmount, totalAmount }: ResultsCardProps) {
+export function ResultsCard({ tipAmount, totalAmount, perPersonAmount, people }: ResultsCardProps) {
   const formatCurrency = (amount: number): string => {
     return amount.toFixed(2);
   };
@@ -22,6 +24,15 @@ export function ResultsCard({ tipAmount, totalAmount }: ResultsCardProps) {
         <Text style={styles.totalLabel}>Total</Text>
         <Text style={styles.totalValue}>${formatCurrency(totalAmount)}</Text>
       </View>
+      {people > 1 && (
+        <>
+          <View style={styles.divider} />
+          <View style={styles.row}>
+            <Text style={styles.label}>Each ({people} people)</Text>
+            <Text style={styles.tipValue}>${formatCurrency(perPersonAmount)}</Text>
+          </View>
+        </>
+      )}
     </View>
   );
 }
