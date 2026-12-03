@@ -152,12 +152,13 @@ xcodebuild test -project TipCalculatorWatch.xcodeproj -scheme TipCalculatorWatch
   -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)'
 ```
 
-CI doesn't run these yet; run them locally before changing the Swift model.
+CI runs them on a macOS runner for any PR that touches `TipCalculatorWatch/`
+([`watch.yml`](.github/workflows/watch.yml)).
 
 ---
 
 ## Status
 
 Early proof of concept. Both apps implement the full calculation flow; remaining
-work (App Store prep, app icon, cross-device watch layout polish, watch tests in CI) is tracked
+work (App Store prep, app icon, cross-device watch layout polish) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
