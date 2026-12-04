@@ -3,7 +3,8 @@
     {
       "idiom" : "watch",
       "scale" : "2x",
-      "size" : "1024x1024"
+      "size" : "1024x1024",
+      "filename" : "AppIcon.png"
     }
   ],
   "info" : {
