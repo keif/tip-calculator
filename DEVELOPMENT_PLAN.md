@@ -35,7 +35,7 @@ A simple React Native tip calculator app for iOS. Input a bill total, select a t
 
 ### Nice-to-Have (Future)
 
-- Split bill among multiple people
+- ~~Split bill among multiple people~~ (shipped in both apps, see TESTCASES.md rows 15-25)
 - Preset percentage buttons (15%, 18%, 20%)
 - Dark mode support
 - Haptic feedback on slider
@@ -68,41 +68,41 @@ src/
 
 ### Phase 1: Project Setup
 
-- [ ] Initialize Expo project with TypeScript template
-- [ ] Set up folder structure
+- [x] Initialize Expo project with TypeScript template
+- [x] Set up folder structure
 - [ ] Configure ESLint/Prettier (optional)
-- [ ] Verify app runs on iOS simulator
+- [x] Verify app runs on iOS simulator
 
 ### Phase 2: Core Logic
 
-- [ ] Create `useTipCalculator` hook
+- [x] Create `useTipCalculator` hook
   - Inputs: bill amount, tip percentage, rounding mode
   - Outputs: tip amount, total amount
-- [ ] Create `rounding.ts` utility functions
-- [ ] Write unit tests for calculation logic
+- [x] Create `rounding.ts` utility functions
+- [x] Write unit tests for calculation logic
 
 ### Phase 3: UI Components
 
-- [ ] Build `BillInput` component
+- [x] Build `BillInput` component
   - Numeric keyboard
   - Currency formatting
   - Clear button
-- [ ] Build `TipSlider` component
+- [x] Build `TipSlider` component
   - Range: 0-30% (configurable)
   - Display current percentage
-- [ ] Build `RoundingPicker` component
+- [x] Build `RoundingPicker` component
   - Segmented control or button group
   - Options: None, Up, Down, Standard
-- [ ] Build `ResultsCard` component
+- [x] Build `ResultsCard` component
   - Show tip amount
   - Show final total
 
 ### Phase 4: Integration & Styling
 
-- [ ] Assemble components in App.tsx
-- [ ] Apply consistent styling
-- [ ] Handle edge cases (empty input, 0 bill, etc.)
-- [ ] Test on iOS simulator
+- [x] Assemble components in App.tsx
+- [x] Apply consistent styling
+- [x] Handle edge cases (empty input, 0 bill, etc.)
+- [x] Test on iOS simulator
 
 ### Phase 5: Polish & Distribution
 
@@ -142,7 +142,7 @@ function applyRounding(value: number, mode: RoundingMode): number {
 | Expo vs bare RN | Expo | Faster setup, easier sharing |
 | State management | useState | App is simple, no need for Redux/Zustand |
 | Styling | StyleSheet | Keep dependencies minimal |
-| Rounding applies to | Tip | User preference - round tip, then add to bill |
+| Rounding applies to | Tip, total or per-person share | User picks the target; TESTCASES.md is the contract |
 
 ---
 
