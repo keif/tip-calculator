@@ -106,7 +106,7 @@ src/
 
 ### Phase 5: Polish & Distribution
 
-- [ ] Add app icon
+- [x] Add app icon (coin-percent design, phone and watch; see assets/icon.svg)
 - [ ] Test on physical device via Expo Go
 - [ ] Share with friends via Expo Go link
 - [ ] (Optional) Build standalone IPA for TestFlight
