@@ -43,28 +43,30 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
     ]);
 
   const scan = async (source: Source) => {
-    if (source === 'camera') {
-      const { granted } = await ImagePicker.requestCameraPermissionsAsync();
-      if (!granted) {
-        Alert.alert(
-          'Camera access is off',
-          'Allow camera access in Settings to scan receipts, or choose a photo instead.',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open Settings', onPress: () => Linking.openSettings() },
-          ],
-        );
-        return;
-      }
-    }
-    const result =
-      source === 'camera'
-        ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-        : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    if (result.canceled) return;
-
-    setBusy(true);
+    // One error boundary for permission, picker and OCR: any failure falls
+    // back to typing the amount.
     try {
+      if (source === 'camera') {
+        const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+        if (!granted) {
+          Alert.alert(
+            'Camera access is off',
+            'Allow camera access in Settings to scan receipts, or choose a photo instead.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => Linking.openSettings() },
+            ],
+          );
+          return;
+        }
+      }
+      const result =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
+          : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+      if (result.canceled) return;
+
+      setBusy(true);
       const parsed = parseReceipt(groupRows(await ocr.recognizeText(result.assets[0].uri)));
       if (parsed.bill === null && parsed.candidates.length === 0) {
         nothingFound("Couldn't find a total");
@@ -88,6 +90,9 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         else if (index === 1) scan('library');
       },
     );
+
+  // "." passes BillInput's filter but isn't an amount.
+  const hasBill = parseFloat(bill) > 0;
 
   const confirm = () => {
     onConfirm(bill, tax);
@@ -160,9 +165,9 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
                 <Text style={styles.secondaryText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.primary, bill === '' && styles.disabled]}
+                style={[styles.primary, !hasBill && styles.disabled]}
                 onPress={confirm}
-                disabled={bill === ''}
+                disabled={!hasBill}
               >
                 <Text style={styles.primaryText}>Use amounts</Text>
               </TouchableOpacity>

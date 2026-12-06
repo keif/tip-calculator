@@ -140,6 +140,42 @@ describe('parseReceipt — picking the numbers', () => {
   });
 });
 
+describe('parseReceipt — labels that mention tax or tips', () => {
+  it('reads a total that says tax is included as the total', () => {
+    const r = parseReceipt(['Subtotal 45.00', 'Total incl. VAT 54.00']);
+    expect([r.bill, r.tax, r.total]).toEqual([45, 9, 54]);
+  });
+
+  it('reads "before tax" rows as the subtotal, not as tax', () => {
+    expect(parseReceipt(['Subtotal (before tax) 40.00', 'Tax 3.20']).bill).toBe(40);
+    expect(parseReceipt(['Total before tax 40.00', 'Tax 3.20'])).toMatchObject({
+      bill: 40,
+      tax: 3.2,
+      total: null,
+    });
+  });
+
+  it("doesn't count the taxable amount as tax", () => {
+    const r = parseReceipt(['Taxable Sales 40.00', 'Tax 3.40', 'Total 43.40']);
+    expect([r.bill, r.tax]).toEqual([40, 3.4]);
+  });
+
+  it('flags a charged tip printed with its percentage', () => {
+    const r = parseReceipt(['Subtotal 100.00', 'Auto Tip 18% 18.00', 'Tax 8.25', 'Total 126.25']);
+    expect(r.gratuity).toBe(18);
+    expect(r.tax).toBeCloseTo(26.25, 9);
+  });
+
+  it('keeps a charged service fee in tax & fees when the total is missing', () => {
+    const r = parseReceipt(['Subtotal 100.00', 'Service Charge 18.00', 'Tax 8.25']);
+    expect(r).toMatchObject({ bill: 100, tax: 26.25, total: null, gratuity: 18 });
+  });
+
+  it('keeps item rows whose names contain a payment word', () => {
+    expect(parseReceipt(['Chicken Tenders 9.00', 'Total 12.00']).candidates).toEqual([12, 9]);
+  });
+});
+
 describe('parseReceipt — missing or conflicting numbers', () => {
   it('uses the total as the bill when there is no subtotal or tax', () => {
     expect(parseReceipt(['Total 46.28'])).toMatchObject({ bill: 46.28, tax: null, total: 46.28 });

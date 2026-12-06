@@ -80,12 +80,15 @@ export function parseAmounts(row: string): number[] {
 }
 
 const TOTAL = /t[o0]ta[l1]|amount due|balance due/;
-const SUBTOTAL = /su[b8][\s-]*t[o0]ta[l1]/;
-const TAX = /\btax|\bvat\b|\bgst\b|\bhst\b|\bpst\b/;
+const SUBTOTAL = /su[b8][\s-]*t[o0]ta[l1]|before tax|pre-?tax/;
+const TOTAL_TAX = /t[o0]ta[l1] tax|tax t[o0]ta[l1]/;
+// Whole words, so "Taxable Sales" (the base, not the tax) doesn't count.
+const TAX = /\b(tax|taxes|vat|gst|hst|pst)\b/;
 const GRATUITY = /gratuity|service (charge|fee)|\btip\b|auto.?grat/;
 const SUGGESTION = /suggest|tip guide/;
 // Rows about how the bill was paid, or money off: never the amount to tip on.
-const IGNORED = /cash|change|tender|paid|payment|visa|master|amex|discover|debit|credit|card|saving|saved|discount/;
+const IGNORED =
+  /\b(cash|change|tender(ed)?|paid|payment|visa|mastercard|amex|discover|debit|credit|card|savings?|saved|discount)\b/;
 
 const toCents = (n: number) => Math.round(n * 100) / 100;
 
@@ -106,13 +109,14 @@ export function parseReceipt(rows: string[]): ReceiptReading {
   for (const raw of rows) {
     const row = raw.toLowerCase();
     // Suggested-tip tables ("18% Tip 7.70 Total 53.98") list totals the
-    // customer hasn't chosen; skip them, header and all.
+    // customer hasn't chosen; skip them, header and all. A charged tip
+    // ("Auto Tip 18% 18.00") has no total on its row, so it's kept.
     if (SUGGESTION.test(row)) {
       inSuggestions = true;
       continue;
     }
     if (row.includes('%')) {
-      if (inSuggestions || /\btip\b/.test(row)) continue;
+      if (inSuggestions || (/\btip\b/.test(row) && TOTAL.test(row))) continue;
     } else {
       inSuggestions = false;
     }
@@ -124,11 +128,14 @@ export function parseReceipt(rows: string[]): ReceiptReading {
     // The price sits at the right-hand end of a receipt row.
     const amount = amounts[amounts.length - 1];
 
-    if (TAX.test(row)) {
-      if (TOTAL.test(row)) totalTax = amount;
-      else taxSum += amount;
-    } else if (SUBTOTAL.test(row)) {
+    // Order matters: "Subtotal (before tax)" and "Total incl. VAT" both
+    // mention tax but aren't tax rows.
+    if (SUBTOTAL.test(row)) {
       subtotal = Math.max(subtotal ?? 0, amount);
+    } else if (TOTAL_TAX.test(row)) {
+      totalTax = amount;
+    } else if (TAX.test(row) && !TOTAL.test(row)) {
+      taxSum += amount;
     } else if (GRATUITY.test(row)) {
       gratuity = amount;
     } else if (TOTAL.test(row)) {
@@ -147,7 +154,14 @@ export function parseReceipt(rows: string[]): ReceiptReading {
   let fees: number | null = null;
   if (subtotal !== null) {
     bill = subtotal;
-    fees = total !== null ? toCents(total - subtotal) : tax;
+    // Without a total, add up what we recognised: a charged tip or service
+    // charge is owed too, and the sheet warns about it.
+    fees =
+      total !== null
+        ? toCents(total - subtotal)
+        : tax !== null || gratuity !== null
+          ? toCents((tax ?? 0) + (gratuity ?? 0))
+          : null;
   } else if (total !== null) {
     if (tax !== null && tax < total) {
       bill = toCents(total - tax);
