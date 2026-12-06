@@ -136,7 +136,8 @@ export function parseReceipt(rows: string[]): ReceiptReading {
       totalTax = amount;
     } else if (TAX.test(row) && !TOTAL.test(row)) {
       taxSum += amount;
-    } else if (GRATUITY.test(row)) {
+    } else if (GRATUITY.test(row) && !TOTAL.test(row)) {
+      // "Total before tip" / "Total incl. gratuity" are totals, not charges.
       gratuity = amount;
     } else if (TOTAL.test(row)) {
       totals.push(amount);
@@ -163,9 +164,12 @@ export function parseReceipt(rows: string[]): ReceiptReading {
           ? toCents((tax ?? 0) + (gratuity ?? 0))
           : null;
   } else if (total !== null) {
-    if (tax !== null && tax < total) {
-      bill = toCents(total - tax);
-      fees = tax;
+    // Back the subtotal out of the total: tax and any charged tip or service
+    // charge are owed but not tipped on.
+    const notTipped = tax !== null || gratuity !== null ? toCents((tax ?? 0) + (gratuity ?? 0)) : null;
+    if (notTipped !== null && notTipped < total) {
+      bill = toCents(total - notTipped);
+      fees = notTipped;
     } else {
       bill = total;
     }

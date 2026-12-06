@@ -171,6 +171,21 @@ describe('parseReceipt — labels that mention tax or tips', () => {
     expect(r).toMatchObject({ bill: 100, tax: 26.25, total: null, gratuity: 18 });
   });
 
+  it.each([
+    ['Total before tip 43.20', 43.2],
+    ['Total incl. gratuity 126.25', 126.25],
+  ])('reads %p as the total, not as a gratuity', (row, total) => {
+    const r = parseReceipt(['Subtotal 40.00', 'Tax 3.20', row]);
+    expect(r.total).toBe(total);
+    expect(r.gratuity).toBeNull();
+  });
+
+  it("doesn't tip on a service charge when the subtotal is missing", () => {
+    const r = parseReceipt(['Service Charge 18.00', 'Tax 8.25', 'Total 126.25']);
+    expect(r.bill).toBeCloseTo(100, 9);
+    expect(r.tax).toBeCloseTo(26.25, 9);
+  });
+
   it('keeps item rows whose names contain a payment word', () => {
     expect(parseReceipt(['Chicken Tenders 9.00', 'Total 12.00']).candidates).toEqual([12, 9]);
   });
