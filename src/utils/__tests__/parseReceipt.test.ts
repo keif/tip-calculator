@@ -203,6 +203,11 @@ describe('parseReceipt — labels that mention tax or tips', () => {
     expect(r.tax).toBeCloseTo(36.25, 9);
   });
 
+  it("doesn't read a menu item named for a cut of meat as a tip", () => {
+    const r = parseReceipt(['Tri Tip 30.00', 'Salad 10.00', 'Tax 3.20', 'Total 43.20']);
+    expect(r).toMatchObject({ bill: 40, tax: 3.2, gratuity: null });
+  });
+
   it('keeps item rows whose names contain a payment word', () => {
     expect(parseReceipt(['Chicken Tenders 9.00', 'Total 12.00']).candidates).toEqual([12, 9]);
   });

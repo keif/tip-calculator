@@ -84,7 +84,9 @@ const SUBTOTAL = /su[b8][\s-]*t[o0]ta[l1]|before tax|pre-?tax/;
 const TOTAL_TAX = /t[o0]ta[l1] tax|tax t[o0]ta[l1]/;
 // Whole words, so "Taxable Sales" (the base, not the tax) doesn't count.
 const TAX = /\b(tax|taxes|vat|gst|hst|pst)\b/;
-const GRATUITY = /gratuity|service (charge|fee)|\btip\b|auto.?grat/;
+// "Tip" counts only at the start of a row ("Tip 8.00", "Tip (18%) 7.70"), so
+// menu items like "Tri Tip" aren't read as a charge.
+const GRATUITY = /gratuity|service (charge|fee)|^\s*(auto\s*)?tip\b|auto.?grat/;
 const SUGGESTION = /suggest|tip guide/;
 // Rows about how the bill was paid, or money off: never the amount to tip on.
 const IGNORED =
