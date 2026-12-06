@@ -186,6 +186,23 @@ describe('parseReceipt — labels that mention tax or tips', () => {
     expect(r.tax).toBeCloseTo(26.25, 9);
   });
 
+  it('stays in a suggested-tip table across its column headings', () => {
+    const r = parseReceipt([
+      'Total 46.28',
+      'Suggested Gratuity',
+      'Percent Tip Amount',
+      '18% Tip 7.70',
+      '20% Tip 8.55',
+    ]);
+    expect(r.gratuity).toBeNull();
+  });
+
+  it('adds up a service charge and a gratuity charged on the same bill', () => {
+    const r = parseReceipt(['Subtotal 100.00', 'Service Charge 10.00', 'Gratuity 18.00', 'Tax 8.25']);
+    expect(r.gratuity).toBe(28);
+    expect(r.tax).toBeCloseTo(36.25, 9);
+  });
+
   it('keeps item rows whose names contain a payment word', () => {
     expect(parseReceipt(['Chicken Tenders 9.00', 'Total 12.00']).candidates).toEqual([12, 9]);
   });

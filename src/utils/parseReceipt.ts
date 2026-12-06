@@ -117,7 +117,9 @@ export function parseReceipt(rows: string[]): ReceiptReading {
     }
     if (row.includes('%')) {
       if (inSuggestions || (/\btip\b/.test(row) && TOTAL.test(row))) continue;
-    } else {
+    } else if (parseAmounts(raw).length > 0) {
+      // The table ends at the next priced row without a %; a column heading
+      // like "Percent Tip Amount" doesn't end it.
       inSuggestions = false;
     }
     if (IGNORED.test(row)) continue;
@@ -138,7 +140,8 @@ export function parseReceipt(rows: string[]): ReceiptReading {
       taxSum += amount;
     } else if (GRATUITY.test(row) && !TOTAL.test(row)) {
       // "Total before tip" / "Total incl. gratuity" are totals, not charges.
-      gratuity = amount;
+      // A service charge and a gratuity can both be on the bill.
+      gratuity = toCents((gratuity ?? 0) + amount);
     } else if (TOTAL.test(row)) {
       totals.push(amount);
     }
