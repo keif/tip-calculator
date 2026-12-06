@@ -4,11 +4,16 @@ Both apps implement the same tip model in different languages
 ([`calculateTip.ts`](src/utils/calculateTip.ts) and
 [`TipCalculator.swift`](TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift)).
 This table is the single source of truth for what that model should produce. Any
-change to the calculation must keep both implementations passing every row here.
+change to the calculation must keep both implementations passing every row here,
+except rows 26–32 (tax & fees), which only the phone app implements so far.
 
 ## How the model works
 
 - **People** is a whole number, default 1. Anything below 1 is treated as 1.
+- **Tax & fees** (phone only, default 0) is added to what's owed but is **not
+  tipped on**: `rawTip = bill × tip%`. In the rules below, `bill` means
+  `bill + tax` everywhere except that tip calculation. With tax at 0 every rule
+  reads exactly as written.
 - **Round What = Tip:** round the raw tip, then `total = bill + tip`.
 - **Round What = Total:** round `bill + rawTip`, clamp to at least `bill`, then
   `tip = total − bill`.
@@ -55,6 +60,23 @@ Rows 1–14 predate splitting and use 1 person, so *Each pays* equals the total.
 | 23 | 50.40 | 0 | 4 | Per person | Up | 0.00 | 50.40 | 12.60 | **Guardrail:** 0% tip disables per-person rounding too |
 | 24 | *(empty)* | 20 | 3 | Per person | Up | 0.00 | 0.00 | 0.00 | Empty bill splits to 0 |
 | 25 | 40.00 | 20 | 0 | Tip | Exact | 8.00 | 48.00 | 48.00 | **Guardrail:** fewer than 1 person is treated as 1 |
+
+### Tax & fees (phone only)
+
+Bill is the pre-tax subtotal; the tip is taken on it alone. A scanned receipt
+fills Tax with everything between its subtotal and total (tax, service charges).
+The watch has no tax input, so `TipCalculator.swift` doesn't implement these
+rows; it behaves as if tax were 0.
+
+| # | Bill | Tax | Tip % | People | Round What | Round How | Expected Tip | Expected Total | Each Pays | Covers |
+|---|------|-----|-------|-------:|------------|-----------|-------------:|---------------:|----------:|--------|
+| 26 | 40.00 | 3.20 | 20 | 1 | Tip | Exact | 8.00 | 51.20 | 51.20 | Tip on the subtotal only; tax added after |
+| 27 | 42.75 | 3.53 | 20 | 1 | Total | Up | 8.72 | 55.00 | 55.00 | Round-total includes tax (54.83 → 55) |
+| 28 | 42.75 | 3.53 | 20 | 3 | Per person | Up | 10.72 | 57.00 | 19.00 | Per-head share includes tax (18.28 → 19) |
+| 29 | 50.40 | 4.00 | 0 | 1 | Total | Up | 0.00 | 54.40 | 54.40 | **Guardrail:** 0% tip still disables rounding with tax |
+| 30 | 5.90 | 0.50 | 1 | 1 | Total | Down | 0.00 | 6.40 | 6.40 | **Guardrail:** total clamped to bill + tax (6.459 → 6 → 6.40) |
+| 31 | 100.00 | 8.25 | 18 | 3 | Tip | Exact | 18.00 | 126.25 | 42.09 | Penny rule with tax (42.083… → 42.09) |
+| 32 | 5.90 | 0.50 | 1 | 2 | Per person | Down | 0.00 | 6.40 | 3.20 | **Guardrail:** share clamped to (bill + tax) ÷ people |
 
 ### Why the guardrails matter
 

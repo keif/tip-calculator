@@ -10,6 +10,10 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
 ## Features
 
 - **Bill input** with a numeric keypad and a clear button
+- **Receipt scanning** (iPhone): photograph or pick a receipt and the app reads the
+  subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
+  total but not tipped on. The text is read on the phone with Apple Vision and
+  nothing is uploaded; you confirm or edit the amounts before they're used.
 - **Tip slider** covering 0–30% (defaults to 20%)
 - **Rounding options** applied to either the **tip** or the **total**:
   - `Exact` (no rounding), `Up` (ceiling), `Down` (floor), `Standard` (nearest)
@@ -23,10 +27,12 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
 ```
 tip-calculator/
 ├── App.tsx                     # React Native root component
+├── modules/receipt-ocr/        # Local Expo module: on-device receipt OCR (Apple Vision)
 ├── src/                        # React Native app source
 │   ├── components/             # BillInput, TipSlider, RoundingPicker, ResultsCard
 │   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
 │   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
+│   ├── utils/parseReceipt.ts   # Picks bill/tax out of receipt text (pure, unit-tested)
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types
 │   └── constants/              # Slider limits, rounding options
@@ -43,6 +49,10 @@ Both apps compute the tip identically. The rounding **target** decides what gets
 
 - **Round the tip:** round the raw tip, then `total = bill + roundedTip`.
 - **Round the total:** round `bill + rawTip`, clamp it to at least `bill`, then derive `tip = total − bill`.
+
+On the phone, **Tax & fees** is added to what's owed without being tipped on:
+`bill` in the rules above becomes `bill + tax`, except when computing the raw tip.
+The watch has no tax input and behaves as if it were 0.
 
 A 0% tip forces the rounding mode to `Exact` in either case. See
 [`src/utils/calculateTip.ts`](src/utils/calculateTip.ts) (TypeScript) and

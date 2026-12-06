@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   StyleSheet,
@@ -8,15 +9,25 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   Keyboard,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import { BillInput, TipSlider, PeopleStepper, RoundingPicker, ResultsCard } from './src/components';
+import {
+  BillInput,
+  TipSlider,
+  PeopleStepper,
+  RoundingPicker,
+  ResultsCard,
+  ReceiptScanner,
+} from './src/components';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
 
 export default function App() {
   const {
     billAmount,
     setBillAmount,
+    taxAmount,
+    setTaxAmount,
     tipPercentage,
     setTipPercentage,
     roundingMode,
@@ -29,6 +40,7 @@ export default function App() {
     totalAmount,
     perPersonAmount,
   } = useTipCalculator();
+  const billInputRef = useRef<TextInput>(null);
 
   return (
     <SafeAreaProvider>
@@ -45,7 +57,25 @@ export default function App() {
               <View style={styles.container}>
                 <Text style={styles.title}>Tip Calculator</Text>
 
-                <BillInput value={billAmount} onChangeText={setBillAmount} />
+                <BillInput
+                  value={billAmount}
+                  onChangeText={setBillAmount}
+                  inputRef={billInputRef}
+                />
+
+                <ReceiptScanner
+                  onConfirm={(bill, tax) => {
+                    setBillAmount(bill);
+                    setTaxAmount(tax);
+                  }}
+                  onNothingFound={() => billInputRef.current?.focus()}
+                />
+
+                <BillInput
+                  label="Tax & fees (not tipped)"
+                  value={taxAmount}
+                  onChangeText={setTaxAmount}
+                />
 
                 <TipSlider value={tipPercentage} onValueChange={setTipPercentage} />
 
