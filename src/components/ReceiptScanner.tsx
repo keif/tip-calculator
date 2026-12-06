@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   Linking,
   Modal,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -121,7 +122,13 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         onRequestClose={() => setReading(null)}
       >
         <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
-          <View style={styles.sheet}>
+          {/* Scrolls so both fields stay reachable above the keyboard on small phones. */}
+          <ScrollView
+            style={styles.sheet}
+            contentContainerStyle={styles.sheetContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
             <Text style={styles.title}>Check the amounts</Text>
 
             {reading?.bill === null && (
@@ -172,7 +179,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
                 <Text style={styles.primaryText}>Use amounts</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
     </>
@@ -199,9 +206,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
+    flexGrow: 0,
+    maxHeight: '90%',
     backgroundColor: '#fff',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+  },
+  sheetContent: {
     padding: 24,
     paddingBottom: 40,
   },
