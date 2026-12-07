@@ -57,6 +57,7 @@ export default function App() {
         <ScrollView
           contentContainerStyle={styles.content}
           alwaysBounceVertical={false}
+          automaticallyAdjustKeyboardInsets
           scrollEnabled={!turningDial}
           keyboardShouldPersistTaps="handled"
         >

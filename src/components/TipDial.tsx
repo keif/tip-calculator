@@ -47,7 +47,6 @@ export function TipDial({
 
   // Turning is relative: grab the coin anywhere and it moves with the finger.
   const startTurn = (event: GestureResponderEvent) => {
-    Keyboard.dismiss();
     onTurningChange(true);
     const { pageX, pageY, locationX, locationY } = event.nativeEvent;
     drag.current.centerX = pageX - locationX + size / 2;
@@ -63,6 +62,12 @@ export function TipDial({
     if (angle === null || previous === null) return;
     drag.current.percent = turnDial(drag.current.percent, previous, angle);
     onValueChange(Math.round(drag.current.percent));
+  };
+
+  // Closing the keyboard can shift the page, so wait until the finger is up.
+  const endTurn = () => {
+    onTurningChange(false);
+    Keyboard.dismiss();
   };
 
   const nudge = (step: number) =>
@@ -85,8 +90,8 @@ export function TipDial({
         onResponderTerminationRequest={() => false}
         onResponderGrant={startTurn}
         onResponderMove={turn}
-        onResponderRelease={() => onTurningChange(false)}
-        onResponderTerminate={() => onTurningChange(false)}
+        onResponderRelease={endTurn}
+        onResponderTerminate={endTurn}
       >
         {TICKS.map((percent) => (
           <View
