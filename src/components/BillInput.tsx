@@ -2,6 +2,7 @@ import React, { RefObject } from 'react';
 import {
   View,
   TextInput,
+  type TextInputInstance,
   Text,
   StyleSheet,
   TouchableOpacity,
@@ -11,7 +12,7 @@ interface BillInputProps {
   value: string;
   onChangeText: (text: string) => void;
   label?: string;
-  inputRef?: RefObject<TextInput | null>;
+  inputRef?: RefObject<TextInputInstance | null>;
 }
 
 export function BillInput({ value, onChangeText, label = 'Bill Amount', inputRef }: BillInputProps) {

@@ -9,7 +9,7 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   Keyboard,
-  TextInput,
+  type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -40,7 +40,7 @@ export default function App() {
     totalAmount,
     perPersonAmount,
   } = useTipCalculator();
-  const billInputRef = useRef<TextInput>(null);
+  const billInputRef = useRef<TextInputInstance>(null);
 
   return (
     <SafeAreaProvider>

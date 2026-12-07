@@ -70,12 +70,12 @@ Change a row in the table, then update both.
 
 ## React Native app (Expo)
 
-**Stack:** Expo `~57`, React Native `0.86`, React `19`, TypeScript. State is plain
+**Stack:** Expo `~58`, React Native `0.88`, React `19`, TypeScript. State is plain
 `useState` — the app is small enough not to need a state library.
 
 ### Prerequisites
 
-- Node.js and npm
+- Node.js 22.13+ (or 24.3+) and npm
 - The [Expo Go](https://expo.dev/go) app for on-device testing, or an iOS/Android simulator
 
 ### Setup
