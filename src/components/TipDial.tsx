@@ -38,6 +38,8 @@ export function TipDial({
   const drag = useRef({ centerX: 0, centerY: 0, angle: null as number | null, percent: 0 });
 
   const angleOf = ({ nativeEvent }: GestureResponderEvent): number | null => {
+    // Events report whichever finger moved, so a second one would make the tip jump.
+    if (nativeEvent.touches.length > 1) return null;
     const dx = nativeEvent.pageX - drag.current.centerX;
     const dy = nativeEvent.pageY - drag.current.centerY;
     return Math.hypot(dx, dy) < DEAD_ZONE ? null : pointToAngle(dx, dy);
@@ -60,8 +62,7 @@ export function TipDial({
     drag.current.angle = angle;
     if (angle === null || previous === null) return;
     drag.current.percent = turnDial(drag.current.percent, previous, angle);
-    const next = Math.round(drag.current.percent);
-    if (next !== value) onValueChange(next);
+    onValueChange(Math.round(drag.current.percent));
   };
 
   const nudge = (step: number) =>

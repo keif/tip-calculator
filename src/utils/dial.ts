@@ -1,7 +1,7 @@
 import { TIP_PERCENT } from '../constants';
 
 /** Degrees the coin turns per 1% of tip; 0-30% spans 300 degrees. */
-export const DEGREES_PER_PERCENT = 10;
+const DEGREES_PER_PERCENT = 10;
 
 /** Where a percentage sits on the rim. 0 is straight up, clockwise positive. */
 export function percentToAngle(percent: number): number {
