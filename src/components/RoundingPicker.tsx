@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { RoundingMode, RoundingTarget } from '../types';
 import { ROUNDING_OPTIONS, ROUNDING_TARGET_OPTIONS } from '../constants';
+import { COLORS, FONTS } from '../constants/theme';
 
 interface RoundingPickerProps {
   mode: RoundingMode;
@@ -10,103 +11,85 @@ interface RoundingPickerProps {
   onTargetChange: (value: RoundingTarget) => void;
 }
 
-export function RoundingPicker({
-  mode,
-  onModeChange,
-  target,
-  onTargetChange,
-}: RoundingPickerProps) {
+interface ChipsProps<T extends string> {
+  label: string;
+  options: { label: string; value: T }[];
+  selected: T;
+  onSelect: (value: T) => void;
+}
+
+function Chips<T extends string>({ label, options, selected, onSelect }: ChipsProps<T>) {
+  return (
+    <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {options.map((option) => {
+        const active = option.value === selected;
+        return (
+          <TouchableOpacity
+            key={option.value}
+            style={[styles.chip, active && styles.chipActive]}
+            onPress={() => onSelect(option.value)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: active }}
+          >
+            <Text
+              style={[styles.chipText, active && styles.chipTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.2}
+            >
+              {option.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+export function RoundingPicker({ mode, onModeChange, target, onTargetChange }: RoundingPickerProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Round</Text>
-      <View style={styles.segmentedControl}>
-        {ROUNDING_TARGET_OPTIONS.map((option) => (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.segment,
-              target === option.value && styles.segmentActive,
-            ]}
-            onPress={() => onTargetChange(option.value)}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                target === option.value && styles.segmentTextActive,
-              ]}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <Text style={[styles.label, styles.secondLabel]}>How</Text>
-      <View style={styles.segmentedControl}>
-        {ROUNDING_OPTIONS.map((option) => (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.segment,
-              mode === option.value && styles.segmentActive,
-            ]}
-            onPress={() => onModeChange(option.value)}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                mode === option.value && styles.segmentTextActive,
-              ]}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <Text style={styles.label} maxFontSizeMultiplier={1.5}>
+        Round
+      </Text>
+      <Chips label="Round what" options={ROUNDING_TARGET_OPTIONS} selected={target} onSelect={onTargetChange} />
+      <Chips label="Round how" options={ROUNDING_OPTIONS} selected={mode} onSelect={onModeChange} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 24,
+    gap: 8,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontFamily: FONTS.medium,
+    fontSize: 20,
+    color: COLORS.muted,
   },
-  secondLabel: {
-    marginTop: 16,
-  },
-  segmentedControl: {
+  chips: {
     flexDirection: 'row',
-    backgroundColor: '#f5f5f5',
-    borderRadius: 12,
-    padding: 4,
+    gap: 8,
   },
-  segment: {
+  chip: {
     flex: 1,
-    paddingVertical: 12,
+    minHeight: 44,
+    borderRadius: 22,
+    paddingHorizontal: 6,
     alignItems: 'center',
-    borderRadius: 10,
+    justifyContent: 'center',
+    backgroundColor: COLORS.surface,
   },
-  segmentActive: {
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+  chipActive: {
+    backgroundColor: COLORS.gold,
   },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
+  chipText: {
+    fontFamily: FONTS.medium,
+    fontSize: 19,
+    color: COLORS.text,
   },
-  segmentTextActive: {
-    color: '#007AFF',
-    fontWeight: '600',
+  chipTextActive: {
+    fontFamily: FONTS.semibold,
+    color: COLORS.ink,
   },
 });

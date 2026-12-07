@@ -2,7 +2,7 @@
 
 ## Overview
 
-A simple React Native tip calculator app for iOS. Input a bill total, select a tip percentage via slider, and choose a rounding preference.
+A simple React Native tip calculator app for iOS. Input a bill total, turn a dial to set the tip percentage, and choose a rounding preference.
 
 ## Tech Stack
 
@@ -25,7 +25,7 @@ A simple React Native tip calculator app for iOS. Input a bill total, select a t
 ### Core
 
 1. **Bill Input** - Numeric input for the total bill amount
-2. **Tip Percentage Slider** - Adjustable slider (e.g., 0-30%)
+2. **Tip Percentage Dial** - Turn the coin to set 0-30%
 3. **Rounding Options** - Toggle between:
    - No rounding
    - Round up (ceiling)
@@ -38,7 +38,7 @@ A simple React Native tip calculator app for iOS. Input a bill total, select a t
 - ~~Split bill among multiple people~~ (shipped in both apps, see TESTCASES.md rows 15-25)
 - Preset percentage buttons (15%, 18%, 20%)
 - Dark mode support
-- Haptic feedback on slider
+- Haptic feedback on the dial
 
 ---
 
@@ -49,9 +49,9 @@ src/
 ├── App.tsx                 # Root component
 ├── components/
 │   ├── BillInput.tsx       # Text input for bill amount
-│   ├── TipSlider.tsx       # Percentage slider + display
-│   ├── RoundingPicker.tsx  # Rounding option selector
-│   └── ResultsCard.tsx     # Displays tip + total
+│   ├── TipDial.tsx         # Percentage dial, tip + total
+│   ├── PeopleStepper.tsx   # Split count + per-person share
+│   └── RoundingPicker.tsx  # Rounding option selector
 ├── hooks/
 │   └── useTipCalculator.ts # Core calculation logic
 ├── utils/
@@ -87,13 +87,13 @@ src/
   - Numeric keyboard
   - Currency formatting
   - Clear button
-- [x] Build `TipSlider` component
+- [x] Build `TipSlider` component (since replaced by `TipDial`)
   - Range: 0-30% (configurable)
   - Display current percentage
 - [x] Build `RoundingPicker` component
   - Segmented control or button group
   - Options: None, Up, Down, Standard
-- [x] Build `ResultsCard` component
+- [x] Build `ResultsCard` component (since merged into `TipDial`)
   - Show tip amount
   - Show final total
 

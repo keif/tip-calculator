@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import ReceiptOcr from '../../modules/receipt-ocr';
+import { COLORS, FONTS } from '../constants/theme';
 import { groupRows, parseReceipt, ReceiptReading } from '../utils/parseReceipt';
 import { BillInput } from './BillInput';
 
@@ -109,9 +110,11 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         accessibilityRole="button"
       >
         {busy ? (
-          <ActivityIndicator color="#007AFF" />
+          <ActivityIndicator color={COLORS.gold} />
         ) : (
-          <Text style={styles.scanText}>Scan receipt</Text>
+          <Text style={styles.scanText} maxFontSizeMultiplier={1.2}>
+            Scan receipt
+          </Text>
         )}
       </TouchableOpacity>
 
@@ -147,11 +150,11 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
             )}
 
             <BillInput label="Bill (tipped on)" value={bill} onChangeText={setBill} />
-            <BillInput label="Tax & fees (not tipped)" value={tax} onChangeText={setTax} />
+            <BillInput label="Tax & fees (not tipped)" value={tax} onChangeText={setTax} small />
 
             {reading && reading.candidates.length > 0 && (
               <>
-                <Text style={styles.chipsLabel}>Amounts on the receipt — tap one to use it as the bill</Text>
+                <Text style={styles.chipsLabel}>Or tap an amount to use it as the bill</Text>
                 <View style={styles.chips}>
                   {reading.candidates.map((amount) => (
                     <TouchableOpacity
@@ -168,13 +171,19 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
             )}
 
             <View style={styles.actions}>
-              <TouchableOpacity style={styles.secondary} onPress={() => setReading(null)}>
+              <TouchableOpacity
+                style={styles.secondary}
+                onPress={() => setReading(null)}
+                accessibilityRole="button"
+              >
                 <Text style={styles.secondaryText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.primary, !hasBill && styles.disabled]}
                 onPress={confirm}
                 disabled={!hasBill}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !hasBill }}
               >
                 <Text style={styles.primaryText}>Use amounts</Text>
               </TouchableOpacity>
@@ -188,98 +197,104 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
 
 const styles = StyleSheet.create({
   scanButton: {
-    alignSelf: 'flex-start',
-    marginTop: -12,
-    marginBottom: 24,
-    paddingVertical: 6,
-    minHeight: 32,
+    minWidth: 112,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: COLORS.outline,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   scanText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#007AFF',
+    fontFamily: FONTS.semibold,
+    fontSize: 18,
+    color: COLORS.gold,
   },
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
   },
   sheet: {
     flexGrow: 0,
     maxHeight: '90%',
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    backgroundColor: COLORS.surface,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
   },
   sheetContent: {
     padding: 24,
     paddingBottom: 40,
+    gap: 12,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#333',
-    marginBottom: 12,
+    fontFamily: FONTS.bold,
+    fontSize: 28,
+    color: COLORS.text,
   },
   note: {
-    fontSize: 15,
-    color: '#666',
-    marginBottom: 12,
+    fontFamily: FONTS.medium,
+    fontSize: 18,
+    color: COLORS.muted,
   },
   warning: {
-    color: '#B25000',
+    color: COLORS.gold,
   },
   chipsLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    marginTop: 8,
+    fontFamily: FONTS.medium,
+    fontSize: 18,
+    color: COLORS.muted,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 24,
   },
   chip: {
-    backgroundColor: '#f5f5f5',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    backgroundColor: COLORS.background,
   },
   chipText: {
-    fontSize: 15,
-    color: '#333',
+    fontFamily: FONTS.medium,
+    fontSize: 19,
+    color: COLORS.text,
   },
   actions: {
     flexDirection: 'row',
     gap: 12,
+    marginTop: 12,
   },
   secondary: {
     flex: 1,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#f5f5f5',
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: COLORS.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: FONTS.semibold,
+    fontSize: 20,
+    color: COLORS.text,
   },
   primary: {
     flex: 1,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#007AFF',
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: COLORS.gold,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+    fontFamily: FONTS.semibold,
+    fontSize: 20,
+    color: COLORS.ink,
   },
   disabled: {
     opacity: 0.4,

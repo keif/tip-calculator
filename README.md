@@ -14,7 +14,7 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
   subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
   total but not tipped on. The text is read on the phone with Apple Vision and
   nothing is uploaded; you confirm or edit the amounts before they're used.
-- **Tip slider** covering 0–30% (defaults to 20%)
+- **Tip dial** you turn to set 0–30% (defaults to 20%)
 - **Rounding options** applied to either the **tip** or the **total**:
   - `Exact` (no rounding), `Up` (ceiling), `Down` (floor), `Standard` (nearest)
 - **Live results** showing the tip amount and the final total
@@ -29,13 +29,13 @@ tip-calculator/
 ├── App.tsx                     # React Native root component
 ├── modules/receipt-ocr/        # Local Expo module: on-device receipt OCR (Apple Vision)
 ├── src/                        # React Native app source
-│   ├── components/             # BillInput, TipSlider, RoundingPicker, ResultsCard
+│   ├── components/             # BillInput, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner
 │   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
 │   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
 │   ├── utils/parseReceipt.ts   # Picks bill/tax out of receipt text (pure, unit-tested)
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types
-│   └── constants/              # Slider limits, rounding options
+│   └── constants/              # Tip limits, rounding options, theme
 ├── TipCalculatorWatch/         # Standalone watchOS app (SwiftUI)
 │   ├── project.yml             # XcodeGen project definition
 │   └── TipCalculatorWatch/     # ContentView, TipCalculator, app entry point
