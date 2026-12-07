@@ -109,8 +109,10 @@ export function BillInput({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
+    // On narrow screens the amount drops to its own line instead of clipping.
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
+    columnGap: 12,
   },
   label: {
     fontFamily: FONTS.medium,
@@ -118,7 +120,8 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   field: {
-    flex: 1,
+    // No flexShrink: a lone grow-and-shrink child measures as 0 and never wraps.
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
