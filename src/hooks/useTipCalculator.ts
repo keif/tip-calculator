@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
 import { RoundingMode, RoundingTarget } from '../types';
 import { calculateTip } from '../utils/calculateTip';
-import { PEOPLE, TIP_SLIDER } from '../constants';
+import { PEOPLE, TIP_PERCENT } from '../constants';
 
 export function useTipCalculator() {
   const [billAmount, setBillAmount] = useState<string>('');
   const [taxAmount, setTaxAmount] = useState<string>('');
-  const [tipPercentage, setTipPercentage] = useState<number>(TIP_SLIDER.DEFAULT);
+  const [tipPercentage, setTipPercentage] = useState<number>(TIP_PERCENT.DEFAULT);
   const [roundingMode, setRoundingMode] = useState<RoundingMode>('none');
   const [roundingTarget, setRoundingTarget] = useState<RoundingTarget>('tip');
   const [people, setPeople] = useState<number>(PEOPLE.DEFAULT);

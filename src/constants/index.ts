@@ -1,4 +1,4 @@
-export const TIP_SLIDER = {
+export const TIP_PERCENT = {
   MIN: 0,
   MAX: 30,
   DEFAULT: 20,
