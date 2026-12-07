@@ -10,12 +10,12 @@
     "test": "jest"
   },
   "dependencies": {
-    "@react-native-community/slider": "5.2.1",
+    "@react-native-community/slider": "5.2.2",
     "expo": "~58.1.1",
     "expo-image-picker": "~58.0.0",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
-    "react": "19.3.0",
+    "react": "19.3.1",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1"
   },
