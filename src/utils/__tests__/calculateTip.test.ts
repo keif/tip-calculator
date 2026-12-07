@@ -55,6 +55,42 @@ describe('calculateTip — TESTCASES.md contract', () => {
   });
 });
 
+// TESTCASES.md rows 26–32: tax & fees (phone only).
+type TaxRow = [number, string, string, number, number, RoundingTarget, RoundingMode, number, number, number];
+const TAX_CASES: TaxRow[] = [
+  // #   bill      tax     tip% ppl target    mode    tip    total   each
+  [26, '40.00', '3.20', 20, 1, 'tip', 'none', 8.0, 51.2, 51.2],
+  [27, '42.75', '3.53', 20, 1, 'total', 'up', 8.72, 55.0, 55.0],
+  [28, '42.75', '3.53', 20, 3, 'person', 'up', 10.72, 57.0, 19.0],
+  [29, '50.40', '4.00', 0, 1, 'total', 'up', 0.0, 54.4, 54.4],
+  [30, '5.90', '0.50', 1, 1, 'total', 'down', 0.0, 6.4, 6.4],
+  [31, '100.00', '8.25', 18, 3, 'tip', 'none', 18.0, 126.25, 42.09],
+  [32, '5.90', '0.50', 1, 2, 'person', 'down', 0.0, 6.4, 3.2],
+];
+
+describe('calculateTip — tax & fees (TESTCASES.md rows 26–32)', () => {
+  it.each(TAX_CASES)(
+    'row %i: bill %p + tax %p @ %i%% ÷ %i, round %s/%s → tip %d, total %d, each %d',
+    (_row, bill, tax, pct, people, target, mode, expectedTip, expectedTotal, expectedEach) => {
+      const result = calculateTip(bill, pct, mode, target, people, tax);
+      expect(result.tipAmount).toBeCloseTo(expectedTip, DIGITS);
+      expect(result.totalAmount).toBeCloseTo(expectedTotal, DIGITS);
+      expect(result.perPersonAmount).toBeCloseTo(expectedEach, DIGITS);
+    },
+  );
+
+  it.each(['', '0', 'abc', '-5'])('treats tax %p as 0', (tax) => {
+    expect(calculateTip('42.75', 20, 'up', 'person', 3, tax)).toEqual(
+      calculateTip('42.75', 20, 'up', 'person', 3),
+    );
+  });
+
+  it('never tips on the tax', () => {
+    const withTax = calculateTip('40.00', 20, 'none', 'tip', 1, '100.00');
+    expect(withTax.tipAmount).toBeCloseTo(8, DIGITS);
+  });
+});
+
 describe('calculateTip — invariants', () => {
   const modes: RoundingMode[] = ['none', 'up', 'down', 'standard'];
   const targets: RoundingTarget[] = ['tip', 'total', 'person'];

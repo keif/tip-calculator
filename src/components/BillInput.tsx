@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { RefObject } from 'react';
 import {
   View,
   TextInput,
+  type TextInputInstance,
   Text,
   StyleSheet,
   TouchableOpacity,
@@ -10,9 +11,11 @@ import {
 interface BillInputProps {
   value: string;
   onChangeText: (text: string) => void;
+  label?: string;
+  inputRef?: RefObject<TextInputInstance | null>;
 }
 
-export function BillInput({ value, onChangeText }: BillInputProps) {
+export function BillInput({ value, onChangeText, label = 'Bill Amount', inputRef }: BillInputProps) {
   const handleChange = (text: string) => {
     // Allow only numbers and one decimal point
     const cleaned = text.replace(/[^0-9.]/g, '');
@@ -34,10 +37,12 @@ export function BillInput({ value, onChangeText }: BillInputProps) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Bill Amount</Text>
+      <Text style={styles.label}>{label}</Text>
       <View style={styles.inputContainer}>
         <Text style={styles.currency}>$</Text>
         <TextInput
+          ref={inputRef}
+          accessibilityLabel={label}
           style={styles.input}
           value={value}
           onChangeText={handleChange}

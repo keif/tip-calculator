@@ -22,6 +22,14 @@
     "plugins": [
       "expo-status-bar",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Tip Calculator uses the camera to read the amount off a receipt. The photo stays on your phone.",
+          "photosPermission": "Tip Calculator reads the amount off a receipt photo you choose. The photo stays on your phone.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

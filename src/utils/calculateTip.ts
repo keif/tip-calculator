@@ -12,7 +12,8 @@ function ceilToCent(value: number): number {
 
 /**
  * Pure tip model shared by the phone app. Must stay in sync with
- * TipCalculator.swift; TESTCASES.md is the contract both implement.
+ * TipCalculator.swift; TESTCASES.md is the contract both implement. The
+ * tax argument (rows 26–32) is phone-only; the watch behaves as tax = 0.
  */
 export function calculateTip(
   billAmount: string,
@@ -20,9 +21,14 @@ export function calculateTip(
   roundingMode: RoundingMode,
   roundingTarget: RoundingTarget,
   people: number = 1,
+  taxAmount: string = '',
 ): TipCalculation {
   const bill = parseFloat(billAmount) || 0;
+  // Tax & fees are owed but not tipped on (TESTCASES.md rows 26–32).
+  const tax = Math.max(0, parseFloat(taxAmount) || 0);
   const rawTip = bill * (tipPercentage / 100);
+  // What's owed before the tip; every clamp below keeps the total at or above it.
+  const base = bill + tax;
   // Fewer than 1 person (or NaN) would divide by zero; treat it as 1.
   const headcount = Math.max(1, Math.floor(people) || 1);
 
@@ -34,19 +40,19 @@ export function calculateTip(
 
   if (roundingTarget === 'tip') {
     tipAmount = applyRounding(rawTip, effectiveRoundingMode);
-    totalAmount = bill + tipAmount;
+    totalAmount = base + tipAmount;
   } else if (roundingTarget === 'total') {
-    // Round the total, never below the bill (tip can't be negative)
-    totalAmount = Math.max(bill, applyRounding(bill + rawTip, effectiveRoundingMode));
-    tipAmount = totalAmount - bill;
+    // Round the total, never below what's owed (tip can't be negative)
+    totalAmount = Math.max(base, applyRounding(base + rawTip, effectiveRoundingMode));
+    tipAmount = totalAmount - base;
   } else {
-    // Round each person's share, never below their share of the bill
-    const rawShare = (bill + rawTip) / headcount;
-    const share = Math.max(bill / headcount, applyRounding(rawShare, effectiveRoundingMode));
-    // (bill / n) * n can land a hair under bill in floating point, which
+    // Round each person's share, never below their share of what's owed
+    const rawShare = (base + rawTip) / headcount;
+    const share = Math.max(base / headcount, applyRounding(rawShare, effectiveRoundingMode));
+    // (base / n) * n can land a hair under base in floating point, which
     // would show as a "-0.00" tip; clamp the total too.
-    totalAmount = Math.max(bill, share * headcount);
-    tipAmount = totalAmount - bill;
+    totalAmount = Math.max(base, share * headcount);
+    tipAmount = totalAmount - base;
   }
 
   return {
