@@ -107,6 +107,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         style={styles.scanButton}
         onPress={chooseSource}
         disabled={busy}
+        hitSlop={4}
         accessibilityRole="button"
       >
         {busy ? (
@@ -198,13 +199,13 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
 const styles = StyleSheet.create({
   scanButton: {
     minWidth: 112,
-    minHeight: 44,
+    minHeight: 36,
+    marginTop: 6,
     paddingHorizontal: 14,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: COLORS.outline,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.surface,
   },
   scanText: {
     fontFamily: FONTS.semibold,
