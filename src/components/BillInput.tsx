@@ -16,7 +16,7 @@ interface BillInputProps {
   inputRef?: RefObject<TextInputInstance | null>;
   /** Secondary amounts are set smaller. */
   small?: boolean;
-  /** Sits beside the label, e.g. the scan button. */
+  /** Sits under the label, e.g. the scan button. */
   accessory?: ReactNode;
 }
 
@@ -56,10 +56,12 @@ export function BillInput({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label} maxFontSizeMultiplier={1.3}>
-        {label}
-      </Text>
-      {accessory}
+      <View>
+        <Text style={styles.label} maxFontSizeMultiplier={1.3}>
+          {label}
+        </Text>
+        {accessory}
+      </View>
       <View style={styles.field}>
         <Text style={[styles.amount, sizeStyle]} maxFontSizeMultiplier={1.2}>
           $
@@ -96,9 +98,11 @@ export function BillInput({
             accessibilityRole="button"
             accessibilityLabel={`Clear ${label}`}
           >
-            <Text style={styles.clearText} maxFontSizeMultiplier={1.2}>
-              ✕
-            </Text>
+            <View style={styles.clearCircle}>
+              <Text style={styles.clearText} allowFontScaling={false}>
+                ✕
+              </Text>
+            </View>
           </TouchableOpacity>
         )}
       </View>
@@ -161,12 +165,23 @@ const styles = StyleSheet.create({
   clearButton: {
     width: 44,
     height: 44,
-    marginRight: -14,
+    // Lines the circle up with the right edge; the tap area runs past it.
+    marginRight: -10,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  clearCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.muted,
+  },
   clearText: {
-    fontSize: 18,
-    color: COLORS.muted,
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: '700',
+    color: COLORS.background,
   },
 });
