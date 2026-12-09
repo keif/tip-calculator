@@ -16,15 +16,16 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     // App title
                     Text("Just Jason's Tip")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .font(Theme.font(13, .medium))
+                        .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, 8)
                         .padding(.top, 4)
 
                     // Display - large, right aligned
                     Text(displayAmount)
-                        .font(.system(size: 32, weight: .light, design: .rounded))
+                        .font(Theme.font(36))
+                        .foregroundStyle(inputString.isEmpty ? Theme.muted : .white)
                         .minimumScaleFactor(0.4)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -60,7 +61,7 @@ struct ContentView: View {
                         // Row 5: C and =
                         HStack(spacing: 2) {
                             CalcButton(label: "C", width: buttonWidth, height: buttonHeight, style: .gray) { inputString = "" }
-                            CalcButton(label: "=", width: buttonWidth * 2 + 2, height: buttonHeight, style: .orange) { saveAndShowResults() }
+                            CalcButton(label: "=", width: buttonWidth * 2 + 2, height: buttonHeight, style: .gold) { saveAndShowResults() }
                         }
                     }
                     .padding(.horizontal, 8)
@@ -71,6 +72,7 @@ struct ContentView: View {
             // draws the system clock there, and ignoring it caused the right-
             // aligned amount to render underneath the time on larger watches.
             .ignoresSafeArea(edges: .bottom)
+            .background(Theme.background.ignoresSafeArea())
             .toolbar(.hidden)
             .navigationBarHidden(true)
             .navigationDestination(isPresented: $showingResults) {
@@ -116,22 +118,22 @@ struct CalcButton: View {
     let action: () -> Void
 
     enum ButtonStyle {
-        case dark, gray, orange
+        case dark, gray, gold
     }
 
     var backgroundColor: Color {
         switch style {
-        case .dark: return Color(white: 0.2)
-        case .gray: return Color(white: 0.4)
-        case .orange: return .orange
+        case .dark: return Theme.surface
+        case .gray: return Theme.outline
+        case .gold: return Theme.gold
         }
     }
 
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundColor(.white)
+                .font(Theme.font(21))
+                .foregroundStyle(style == .gold ? Theme.ink : .white)
                 .frame(width: width, height: height)
                 .background(backgroundColor)
                 .clipShape(Capsule())
@@ -147,79 +149,55 @@ struct ResultsView: View {
     @FocusState private var isTipFocused: Bool
 
     var body: some View {
-        // The Each row only shows when splitting; tighten the spacing then so
-        // the extra row still fits under the title on the 40mm watch.
-        VStack(spacing: calculator.people > 1 ? 3 : 8) {
-            HStack {
-                Text("Bill")
-                    .foregroundColor(.secondary)
-                Spacer()
-                Text("$\(calculator.billAmount, specifier: "%.2f")")
-                    .fontWeight(.medium)
-            }
-
-            Divider()
-
-            HStack {
-                Text("Tip")
-                    .foregroundColor(.secondary)
-                Spacer()
-                Text("\(Int(calculator.tipPercentage))%")
-                    .fontWeight(.semibold)
-                    .foregroundColor(.blue)
-            }
+        // No ScrollView: the coin shrinks to fit so everything sits on one
+        // screen, and the Crown only ever turns the dial.
+        VStack(spacing: 4) {
+            CoinDial(
+                percent: calculator.tipPercentage,
+                total: calculator.totalAmount,
+                tip: calculator.tipAmount
+            )
+            .frame(maxHeight: .infinity)
             .focusable()
             .focused($isTipFocused)
+            .focusEffectDisabled()
             .digitalCrownRotation(
                 $calculator.tipPercentage,
-                from: 0,
-                through: 30,
+                from: CoinDial.range.lowerBound,
+                through: CoinDial.range.upperBound,
                 by: 1,
                 sensitivity: .medium,
                 isContinuous: false,
                 isHapticFeedbackEnabled: true
             )
-
-            Divider()
-
-            NavigationLink(destination: SettingsView(calculator: calculator)) {
-                HStack {
-                    Text("Tip $")
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("$\(calculator.tipAmount, specifier: "%.2f")")
-                        .fontWeight(.medium)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Tip percentage")
+            .accessibilityValue("\(Int(calculator.tipPercentage)) percent, tip \(currency(calculator.tipAmount)), total \(currency(calculator.totalAmount))")
+            .accessibilityAdjustableAction { direction in
+                let step: Double = direction == .increment ? 1 : -1
+                calculator.tipPercentage = min(CoinDial.range.upperBound, max(CoinDial.range.lowerBound, calculator.tipPercentage + step))
             }
-            .buttonStyle(.plain)
 
-            Divider()
-
-            HStack {
-                Text("Total")
-                    .fontWeight(.semibold)
-                Spacer()
-                Text("$\(calculator.totalAmount, specifier: "%.2f")")
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .foregroundColor(.green)
-            }
+            row("Bill", currency(calculator.billAmount))
 
             if calculator.people > 1 {
-                HStack {
-                    Text("Each (\(calculator.people))")
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("$\(calculator.perPersonAmount, specifier: "%.2f")")
-                        .fontWeight(.semibold)
-                }
+                row("Each, \(calculator.people) people", currency(calculator.perPersonAmount), highlight: true)
             }
+
+            NavigationLink(destination: SettingsView(calculator: calculator)) {
+                Text("Round & split")
+                    .font(Theme.font(16))
+                    .foregroundStyle(Theme.gold)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .background(Theme.surface, in: Capsule())
+            }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal)
-        .navigationTitle("Result")
+        .padding(.horizontal, 4)
+        // The capsule clears the rounded corners; reclaim the bottom inset for the coin.
+        .ignoresSafeArea(edges: .bottom)
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Tip")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -234,6 +212,23 @@ struct ResultsView: View {
         .onAppear {
             isTipFocused = true
         }
+    }
+
+    private func currency(_ amount: Double) -> String {
+        String(format: "$%.2f", amount)
+    }
+
+    private func row(_ label: String, _ amount: String, highlight: Bool = false) -> some View {
+        HStack {
+            Text(label)
+                .font(Theme.font(15, .medium))
+                .foregroundStyle(Theme.muted)
+            Spacer()
+            Text(amount)
+                .font(Theme.font(highlight ? 19 : 17, highlight ? .bold : .semibold))
+                .foregroundStyle(highlight ? Theme.gold : .white)
+        }
+        .padding(.horizontal, 8)
     }
 }
 
@@ -259,10 +254,14 @@ struct SettingsView: View {
             Section("Split") {
                 Stepper(value: $calculator.people, in: TipCalculator.peopleRange) {
                     Text(calculator.people == 1 ? "1 person" : "\(calculator.people) people")
+                        .font(Theme.font(22))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
         }
-        .navigationTitle("Settings")
+        .tint(Theme.gold)
+        .navigationTitle("Round & split")
     }
 }
 

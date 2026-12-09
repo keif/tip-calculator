@@ -14,6 +14,14 @@ targets:
     platform: watchOS
     sources:
       - TipCalculatorWatch
+    # Merged with the generated Info.plist; only adds what build settings can't.
+    info:
+      path: TipCalculatorWatch/Info.plist
+      properties:
+        UIAppFonts:
+          - BarlowCondensed_500Medium.ttf
+          - BarlowCondensed_600SemiBold.ttf
+          - BarlowCondensed_700Bold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tipcalculator.watchapp
