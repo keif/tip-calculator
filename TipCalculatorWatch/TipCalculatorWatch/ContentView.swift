@@ -172,7 +172,7 @@ struct ResultsView: View {
             )
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Tip percentage")
-            .accessibilityValue("\(Int(calculator.tipPercentage)) percent, total \(currency(calculator.totalAmount))")
+            .accessibilityValue("\(Int(calculator.tipPercentage)) percent, tip \(currency(calculator.tipAmount)), total \(currency(calculator.totalAmount))")
             .accessibilityAdjustableAction { direction in
                 let step: Double = direction == .increment ? 1 : -1
                 calculator.tipPercentage = min(CoinDial.range.upperBound, max(CoinDial.range.lowerBound, calculator.tipPercentage + step))
