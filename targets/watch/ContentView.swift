@@ -5,9 +5,6 @@ struct ContentView: View {
     @StateObject private var calculator = TipCalculator()
     @State private var inputString: String = ""
     @State private var showingResults = false
-    /// The keypad digits of the last received receipt; its tax only applies
-    /// while the bill is still that amount.
-    @State private var receivedCents: String?
 
     var body: some View {
         NavigationStack {
@@ -89,7 +86,6 @@ struct ContentView: View {
             calculator.billAmount = receipt.bill
             calculator.taxAmount = receipt.tax
             inputString = receipt.billCents
-            receivedCents = receipt.billCents
             showingResults = true
         }
     }
@@ -119,8 +115,9 @@ struct ContentView: View {
         guard !inputString.isEmpty else { return }
         let cents = Int(inputString) ?? 0
         calculator.billAmount = Double(cents) / 100.0
-        // A bill typed by hand has no receipt tax behind it.
-        if inputString != receivedCents { calculator.taxAmount = 0 }
+        // Receipts skip the keypad, so a bill entered here is always typed by
+        // hand and has no receipt tax behind it.
+        calculator.taxAmount = 0
         showingResults = true
     }
 }

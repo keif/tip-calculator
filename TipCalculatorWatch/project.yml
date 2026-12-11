@@ -23,6 +23,12 @@ targets:
     info:
       path: ../targets/watch/Info.plist
       properties:
+        # Point at build settings so the embedded watch app always carries the
+        # version and build number apple-targets syncs from app.json.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Companion of the iPhone app for receipts, but it works on its own.
+        WKRunsIndependentlyOfCompanionApp: true
         UIAppFonts:
           - BarlowCondensed_500Medium.ttf
           - BarlowCondensed_600SemiBold.ttf
