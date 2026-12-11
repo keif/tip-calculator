@@ -20,6 +20,7 @@ import {
 } from './src/components';
 import { COLORS } from './src/constants/theme';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
+import { sendReceiptToWatch } from './src/utils/sendReceiptToWatch';
 
 export default function App() {
   const {
@@ -71,6 +72,7 @@ export default function App() {
                   onConfirm={(bill, tax) => {
                     setBillAmount(bill);
                     setTaxAmount(tax);
+                    sendReceiptToWatch(bill, tax);
                   }}
                   onNothingFound={() => billInputRef.current?.focus()}
                 />

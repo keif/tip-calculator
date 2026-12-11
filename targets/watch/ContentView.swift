@@ -1,9 +1,13 @@
 import SwiftUI
 
 struct ContentView: View {
+    @ObservedObject var sync: WatchSync
     @StateObject private var calculator = TipCalculator()
     @State private var inputString: String = ""
     @State private var showingResults = false
+    /// The keypad digits of the last received receipt; its tax only applies
+    /// while the bill is still that amount.
+    @State private var receivedCents: String?
 
     var body: some View {
         NavigationStack {
@@ -79,6 +83,15 @@ struct ContentView: View {
                 ResultsView(calculator: calculator, inputString: $inputString, showingResults: $showingResults)
             }
         }
+        .onChange(of: sync.receipt) { _, receipt in
+            guard let receipt else { return }
+            // Checked on the phone already, so skip the keypad and go to the coin.
+            calculator.billAmount = receipt.bill
+            calculator.taxAmount = receipt.tax
+            inputString = receipt.billCents
+            receivedCents = receipt.billCents
+            showingResults = true
+        }
     }
 
     private var displayAmount: String {
@@ -106,6 +119,8 @@ struct ContentView: View {
         guard !inputString.isEmpty else { return }
         let cents = Int(inputString) ?? 0
         calculator.billAmount = Double(cents) / 100.0
+        // A bill typed by hand has no receipt tax behind it.
+        if inputString != receivedCents { calculator.taxAmount = 0 }
         showingResults = true
     }
 }
@@ -179,6 +194,10 @@ struct ResultsView: View {
             }
 
             row("Bill", currency(calculator.billAmount))
+
+            if calculator.taxAmount > 0 {
+                row("Tax & fees", currency(calculator.taxAmount))
+            }
 
             if calculator.people > 1 {
                 row("Each, \(calculator.people) people", currency(calculator.perPersonAmount), highlight: true)
@@ -266,5 +285,5 @@ struct SettingsView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(sync: WatchSync())
 }

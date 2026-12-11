@@ -8,10 +8,12 @@ on:
     branches: [main]
     paths:
       - 'TipCalculatorWatch/**'
+      - 'targets/watch/**'
       - '.github/workflows/watch.yml'
   pull_request:
     paths:
       - 'TipCalculatorWatch/**'
+      - 'targets/watch/**'
       - '.github/workflows/watch.yml'
 
 concurrency:

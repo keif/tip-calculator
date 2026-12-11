@@ -2,15 +2,15 @@
 
 Both apps implement the same tip model in different languages
 ([`calculateTip.ts`](src/utils/calculateTip.ts) and
-[`TipCalculator.swift`](TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift)).
+[`TipCalculator.swift`](targets/watch/TipCalculator.swift)).
 This table is the single source of truth for what that model should produce. Any
 change to the calculation must keep both implementations passing every row here,
-except rows 26–32 (tax & fees), which only the phone app implements so far.
+including rows 26–32 (tax & fees).
 
 ## How the model works
 
 - **People** is a whole number, default 1. Anything below 1 is treated as 1.
-- **Tax & fees** (phone only, default 0) is added to what's owed but is **not
+- **Tax & fees** (default 0; on the watch it only comes from a scanned receipt) is added to what's owed but is **not
   tipped on**: `rawTip = bill × tip%`. In the rules below, `bill` means
   `bill + tax` everywhere except that tip calculation. With tax at 0 every rule
   reads exactly as written.
@@ -61,12 +61,12 @@ Rows 1–14 predate splitting and use 1 person, so *Each pays* equals the total.
 | 24 | *(empty)* | 20 | 3 | Per person | Up | 0.00 | 0.00 | 0.00 | Empty bill splits to 0 |
 | 25 | 40.00 | 20 | 0 | Tip | Exact | 8.00 | 48.00 | 48.00 | **Guardrail:** fewer than 1 person is treated as 1 |
 
-### Tax & fees (phone only)
+### Tax & fees
 
 Bill is the pre-tax subtotal; the tip is taken on it alone. A scanned receipt
 fills Tax with everything between its subtotal and total (tax, service charges).
-The watch has no tax input, so `TipCalculator.swift` doesn't implement these
-rows; it behaves as if tax were 0.
+The watch has no tax keypad; its tax only arrives with a receipt scanned on
+the phone and sent over Watch Connectivity.
 
 | # | Bill | Tax | Tip % | People | Round What | Round How | Expected Tip | Expected Total | Each Pays | Covers |
 |---|------|-----|-------|-------:|------------|-----------|-------------:|---------------:|----------:|--------|

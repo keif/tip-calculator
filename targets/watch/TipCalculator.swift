@@ -19,6 +19,9 @@ class TipCalculator: ObservableObject {
     static let peopleRange = 1...20
 
     @Published var billAmount: Double = 0
+    /// Tax & fees: owed but not tipped on (TESTCASES.md rows 26–32). There's no
+    /// keypad entry for it; it only arrives with a receipt scanned on the phone.
+    @Published var taxAmount: Double = 0
     @Published var tipPercentage: Double = 20
     @Published var roundingMode: RoundingMode = .none
     @Published var roundingTarget: RoundingTarget = .tip
@@ -31,7 +34,10 @@ class TipCalculator: ObservableObject {
 
     private var result: (tip: Double, total: Double, perPerson: Double) {
         let bill = billAmount
+        let tax = max(0, taxAmount)
         let rawTip = bill * (tipPercentage / 100)
+        // What's owed before the tip; every clamp below keeps the total at or above it.
+        let base = bill + tax
         // Fewer than 1 person would divide by zero; treat it as 1.
         let headcount = Double(max(1, people))
 
@@ -42,18 +48,18 @@ class TipCalculator: ObservableObject {
         switch roundingTarget {
         case .tip:
             let tip = applyRounding(rawTip, mode: mode)
-            return (tip, bill + tip, ceilToCent((bill + tip) / headcount))
+            return (tip, base + tip, ceilToCent((base + tip) / headcount))
         case .total:
-            // Never round below the bill (tip can't be negative)
-            total = max(bill, applyRounding(bill + rawTip, mode: mode))
+            // Never round below what's owed (tip can't be negative)
+            total = max(base, applyRounding(base + rawTip, mode: mode))
         case .person:
-            // Round each share, never below that person's share of the bill.
-            // (bill / n) * n can land a hair under bill, so clamp the total too.
-            let share = max(bill / headcount, applyRounding((bill + rawTip) / headcount, mode: mode))
-            total = max(bill, share * headcount)
+            // Round each share, never below that person's share of what's owed.
+            // (base / n) * n can land a hair under base, so clamp the total too.
+            let share = max(base / headcount, applyRounding((base + rawTip) / headcount, mode: mode))
+            total = max(base, share * headcount)
         }
 
-        return (total - bill, total, ceilToCent(total / headcount))
+        return (total - base, total, ceilToCent(total / headcount))
     }
 
     private func applyRounding(_ value: Double, mode: RoundingMode) -> Double {

@@ -1,6 +1,6 @@
 name: TipCalculatorWatch
 options:
-  bundleIdPrefix: com.tipcalculator
+  bundleIdPrefix: com.ikeif
   deploymentTarget:
     watchOS: "10.0"
 
@@ -12,11 +12,16 @@ targets:
   TipCalculatorWatch:
     type: application
     platform: watchOS
+    # Shared with the iPhone app's embedded watch target (expo-target.config.js);
+    # this project exists to run the watch tests on their own.
     sources:
-      - TipCalculatorWatch
+      - path: ../targets/watch
+        excludes:
+          - expo-target.config.js
+          - icon.png
     # Merged with the generated Info.plist; only adds what build settings can't.
     info:
-      path: TipCalculatorWatch/Info.plist
+      path: ../targets/watch/Info.plist
       properties:
         UIAppFonts:
           - BarlowCondensed_500Medium.ttf
@@ -24,7 +29,7 @@ targets:
           - BarlowCondensed_700Bold.ttf
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.tipcalculator.watchapp
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikeif.tip-calculator.watchkitapp
         PRODUCT_NAME: Tip Calculator
         # Stable module name for `@testable import` (PRODUCT_NAME has a space).
         PRODUCT_MODULE_NAME: TipCalculatorWatch
@@ -33,7 +38,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 5.0
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_WKWatchOnly: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.ikeif.tip-calculator
     scheme:
       testTargets:
         - TipCalculatorWatchTests
@@ -47,7 +52,7 @@ targets:
       - target: TipCalculatorWatch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.tipcalculator.watchapp.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikeif.tip-calculator.watchkitapp.tests
         # XcodeGen derives TEST_HOST from the target name; the app is built as
         # "Tip Calculator.app", so point at it explicitly.
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tip Calculator.app/Tip Calculator"
