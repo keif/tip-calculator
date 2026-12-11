@@ -52,3 +52,50 @@ final class ScannedReceiptTests: XCTestCase {
         XCTAssertEqual(ScannedReceipt(context: ["bill": 26.5])?.billCents, "2650")
     }
 }
+
+/// What decides whether a receipt opens the coin: the live delivery and the
+/// context restored at launch can both hand over the same receipt.
+final class WatchSyncAcceptTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private var sync: WatchSync!
+
+    override func setUp() {
+        defaults = UserDefaults(suiteName: #file)
+        defaults.removePersistentDomain(forName: #file)
+        sync = WatchSync(defaults: defaults)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: #file)
+    }
+
+    func testShowsANewReceiptOnce() {
+        let context: [String: Any] = ["bill": 37.25, "tax": 3.07, "sentAt": 100.0]
+        XCTAssertEqual(sync.accept(context)?.bill, 37.25)
+        XCTAssertNil(sync.accept(context), "restored at launch after being shown live")
+    }
+
+    func testRemembersAcrossLaunches() {
+        _ = sync.accept(["bill": 37.25, "sentAt": 100.0])
+        let relaunched = WatchSync(defaults: defaults)
+        XCTAssertNil(relaunched.accept(["bill": 37.25, "sentAt": 100.0]))
+    }
+
+    func testShowsALaterReceiptButNotAnOlderOne() {
+        _ = sync.accept(["bill": 37.25, "sentAt": 100.0])
+        XCTAssertNil(sync.accept(["bill": 12.00, "sentAt": 50.0]))
+        XCTAssertEqual(sync.accept(["bill": 16.50, "sentAt": 200.0])?.bill, 16.50)
+    }
+
+    func testIgnoresAnEmptyOrUnusableContext() {
+        XCTAssertNil(sync.accept([:]), "no receipt has ever been sent")
+        XCTAssertNil(sync.accept(["bill": -1.0, "sentAt": 300.0]))
+        // A rejected payload doesn't move the marker.
+        XCTAssertEqual(sync.accept(["bill": 9.99, "sentAt": 250.0])?.bill, 9.99)
+    }
+
+    func testRequiresATimestamp() {
+        // The phone always sends sentAt; without one there's no telling it apart.
+        XCTAssertNil(sync.accept(["bill": 40.0]))
+    }
+}
