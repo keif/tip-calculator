@@ -1,6 +1,6 @@
 # Tip Calculator
 
-A small tip calculator built two ways: a cross-platform **Expo / React Native** app (iOS, Android, web) and a standalone **watchOS** app written in SwiftUI. Both implementations share the same calculation model — enter a bill, pick a tip percentage, and choose how you want the result rounded.
+A small tip calculator built two ways: a cross-platform **Expo / React Native** app (iOS, Android, web) and a companion **watchOS** app written in SwiftUI. Both implementations share the same calculation model — enter a bill, pick a tip percentage, and choose how you want the result rounded.
 
 <p align="center">
   <img src="screens/calculator-ios.png" alt="React Native app on iOS" width="300" />
@@ -36,9 +36,9 @@ tip-calculator/
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types
 │   └── constants/              # Tip limits, rounding options, theme
-├── TipCalculatorWatch/         # Standalone watchOS app (SwiftUI)
-│   ├── project.yml             # XcodeGen project definition
-│   └── TipCalculatorWatch/     # ContentView, TipCalculator, app entry point
+├── modules/                    # Local native modules (receipt OCR, watch sync)
+├── targets/watch/              # watchOS app (SwiftUI), embedded in the iPhone app on prebuild
+├── TipCalculatorWatch/         # XcodeGen project + XCTest suite for targets/watch
 ├── screens/                    # Reference screenshots
 └── DEVELOPMENT_PLAN.md         # Original design notes and phase breakdown
 ```
@@ -52,11 +52,11 @@ Both apps compute the tip identically. The rounding **target** decides what gets
 
 On the phone, **Tax & fees** is added to what's owed without being tipped on:
 `bill` in the rules above becomes `bill + tax`, except when computing the raw tip.
-The watch has no tax input and behaves as if it were 0.
+The watch has no tax keypad; tax reaches it only with a receipt scanned on the phone.
 
 A 0% tip forces the rounding mode to `Exact` in either case. See
 [`src/utils/calculateTip.ts`](src/utils/calculateTip.ts) (TypeScript) and
-[`TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift`](TipCalculatorWatch/TipCalculatorWatch/TipCalculator.swift)
+[`targets/watch/TipCalculator.swift`](targets/watch/TipCalculator.swift)
 (Swift) for the two implementations.
 
 Because the logic lives in two languages, [`TESTCASES.md`](TESTCASES.md) holds a
@@ -106,9 +106,17 @@ CI runs both on every pull request.
 
 ## watchOS app
 
-A standalone watchOS app ("Just Jason's Tip") with a Calculator-style keypad for
-entering the bill, the Digital Crown for adjusting the tip percentage, and a
-tap-through to rounding settings. The Xcode project is generated from
+A watchOS app ("Just Jason's Tip") with a Calculator-style keypad for entering
+the bill, a gold coin turned by the Digital Crown for the tip percentage, and a
+tap-through to rounding and splitting. A receipt scanned on the iPhone is sent to
+the watch over Watch Connectivity: the bill and tax arrive and the watch opens
+straight to the coin.
+
+The source lives in [`targets/watch/`](targets/watch). `expo prebuild` embeds it
+in the iPhone app through [`@bacons/apple-targets`](https://github.com/EvanBacon/expo-apple-targets)
+(see [`expo-target.config.js`](targets/watch/expo-target.config.js)), which is
+how it ships. For working on the watch alone, a standalone Xcode project is
+generated from
 [`TipCalculatorWatch/project.yml`](TipCalculatorWatch/project.yml) with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `project.yml` is the source
 of truth and the generated `.xcodeproj` is not checked in, so you generate it
@@ -149,7 +157,7 @@ xcrun simctl boot "Apple Watch Series 11 (46mm)"
 open -a Simulator
 
 xcrun simctl install booted "build/Debug-watchsimulator/Tip Calculator.app"
-xcrun simctl launch booted com.tipcalculator.watchapp
+xcrun simctl launch booted com.ikeif.tip-calculator.watchkitapp
 ```
 
 ### Test
@@ -162,7 +170,7 @@ xcodebuild test -project TipCalculatorWatch.xcodeproj -scheme TipCalculatorWatch
   -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)'
 ```
 
-CI runs them on a macOS runner for any PR that touches `TipCalculatorWatch/`
+CI runs them on a macOS runner for any PR that touches `TipCalculatorWatch/` or `targets/watch/`
 ([`watch.yml`](.github/workflows/watch.yml)).
 
 ---

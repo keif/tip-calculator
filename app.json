@@ -7,7 +7,9 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ikeif.tip-calculator",
+      "appleTeamId": "6V569BWRK9"
     },
     "android": {
       "adaptiveIcon": {
@@ -37,7 +39,8 @@
           "backgroundColor": "#0E1116"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "@bacons/apple-targets"
     ]
   }
 }

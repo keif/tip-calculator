@@ -12,8 +12,7 @@ function ceilToCent(value: number): number {
 
 /**
  * Pure tip model shared by the phone app. Must stay in sync with
- * TipCalculator.swift; TESTCASES.md is the contract both implement. The
- * tax argument (rows 26–32) is phone-only; the watch behaves as tax = 0.
+ * TipCalculator.swift; TESTCASES.md is the contract both implement.
  */
 export function calculateTip(
   billAmount: string,

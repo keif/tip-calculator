@@ -14,6 +14,7 @@ final class TipCalculatorTests: XCTestCase {
         let tip: Double
         let total: Double
         let each: Double
+        var tax: Double = 0
     }
 
     private let cases: [Case] = [
@@ -44,15 +45,24 @@ final class TipCalculatorTests: XCTestCase {
         Case(row: 23, bill: 50.40, tipPercent: 0, people: 4, target: .person, mode: .up, tip: 0.00, total: 50.40, each: 12.60),
         Case(row: 24, bill: 0, tipPercent: 20, people: 3, target: .person, mode: .up, tip: 0.00, total: 0.00, each: 0.00),
         Case(row: 25, bill: 40.00, tipPercent: 20, people: 0, target: .tip, mode: .none, tip: 8.00, total: 48.00, each: 48.00),
+        // Tax & fees: tipped on the bill alone, but owed in the total.
+        Case(row: 26, bill: 40.00, tipPercent: 20, people: 1, target: .tip, mode: .none, tip: 8.00, total: 51.20, each: 51.20, tax: 3.20),
+        Case(row: 27, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .up, tip: 8.72, total: 55.00, each: 55.00, tax: 3.53),
+        Case(row: 28, bill: 42.75, tipPercent: 20, people: 3, target: .person, mode: .up, tip: 10.72, total: 57.00, each: 19.00, tax: 3.53),
+        Case(row: 29, bill: 50.40, tipPercent: 0, people: 1, target: .total, mode: .up, tip: 0.00, total: 54.40, each: 54.40, tax: 4.00),
+        Case(row: 30, bill: 5.90, tipPercent: 1, people: 1, target: .total, mode: .down, tip: 0.00, total: 6.40, each: 6.40, tax: 0.50),
+        Case(row: 31, bill: 100.00, tipPercent: 18, people: 3, target: .tip, mode: .none, tip: 18.00, total: 126.25, each: 42.09, tax: 8.25),
+        Case(row: 32, bill: 5.90, tipPercent: 1, people: 2, target: .person, mode: .down, tip: 0.00, total: 6.40, each: 3.20, tax: 0.50),
     ]
 
     /// 40 * 0.18 is 7.200000000000001 in binary floating point; see TESTCASES.md.
     private let accuracy = 1e-9
 
-    private func calculator(bill: Double, tipPercent: Double, people: Int = 1,
+    private func calculator(bill: Double, tax: Double = 0, tipPercent: Double, people: Int = 1,
                             target: RoundingTarget, mode: RoundingMode) -> TipCalculator {
         let calc = TipCalculator()
         calc.billAmount = bill
+        calc.taxAmount = tax
         calc.tipPercentage = tipPercent
         calc.people = people
         calc.roundingTarget = target
@@ -61,9 +71,9 @@ final class TipCalculatorTests: XCTestCase {
     }
 
     func testTestCasesTable() {
-        XCTAssertEqual(cases.count, 25, "keep in step with TESTCASES.md")
+        XCTAssertEqual(cases.count, 32, "keep in step with TESTCASES.md")
         for c in cases {
-            let calc = calculator(bill: c.bill, tipPercent: c.tipPercent, people: c.people, target: c.target, mode: c.mode)
+            let calc = calculator(bill: c.bill, tax: c.tax, tipPercent: c.tipPercent, people: c.people, target: c.target, mode: c.mode)
             XCTAssertEqual(calc.tipAmount, c.tip, accuracy: accuracy, "row \(c.row) tip")
             XCTAssertEqual(calc.totalAmount, c.total, accuracy: accuracy, "row \(c.row) total")
             XCTAssertEqual(calc.perPersonAmount, c.each, accuracy: accuracy, "row \(c.row) each")
@@ -74,20 +84,22 @@ final class TipCalculatorTests: XCTestCase {
         for target in RoundingTarget.allCases {
             for mode in RoundingMode.allCases {
                 for bill in [0.01, 0.99, 5.90, 19.99, 123.45] {
-                    for pct in [0.0, 1, 15, 18, 22, 50] {
-                        for people in [1, 2, 3, 7, 20] {
-                            let calc = calculator(bill: bill, tipPercent: pct, people: people, target: target, mode: mode)
-                            let label = "\(target)/\(mode) bill \(bill) @ \(pct)% ÷ \(people)"
-                            // Tip is never negative, and total = bill + tip.
-                            XCTAssertGreaterThanOrEqual(calc.tipAmount, 0, label)
-                            XCTAssertEqual(calc.totalAmount, bill + calc.tipAmount, accuracy: accuracy, label)
-                            // Each pays is a whole number of cents...
-                            let cents = calc.perPersonAmount * 100
-                            XCTAssertEqual(cents, cents.rounded(), accuracy: 1e-6, label)
-                            // ...covers the total, and overpays by less than one cent per person.
-                            let collected = calc.perPersonAmount * Double(people)
-                            XCTAssertGreaterThanOrEqual(collected, calc.totalAmount - accuracy, label)
-                            XCTAssertLessThan(collected - calc.totalAmount, Double(people) * 0.01, label)
+                    for tax in [0.0, 0.37, 8.25] {
+                        for pct in [0.0, 1, 15, 18, 22, 50] {
+                            for people in [1, 2, 3, 7, 20] {
+                                let calc = calculator(bill: bill, tax: tax, tipPercent: pct, people: people, target: target, mode: mode)
+                                let label = "\(target)/\(mode) bill \(bill) + tax \(tax) @ \(pct)% ÷ \(people)"
+                                // Tip is never negative, and total = bill + tax + tip.
+                                XCTAssertGreaterThanOrEqual(calc.tipAmount, 0, label)
+                                XCTAssertEqual(calc.totalAmount, bill + tax + calc.tipAmount, accuracy: accuracy, label)
+                                // Each pays is a whole number of cents...
+                                let cents = calc.perPersonAmount * 100
+                                XCTAssertEqual(cents, cents.rounded(), accuracy: 1e-6, label)
+                                // ...covers the total, and overpays by less than one cent per person.
+                                let collected = calc.perPersonAmount * Double(people)
+                                XCTAssertGreaterThanOrEqual(collected, calc.totalAmount - accuracy, label)
+                                XCTAssertLessThan(collected - calc.totalAmount, Double(people) * 0.01, label)
+                            }
                         }
                     }
                 }

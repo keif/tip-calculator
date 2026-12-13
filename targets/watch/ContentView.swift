@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    @ObservedObject var sync: WatchSync
     @StateObject private var calculator = TipCalculator()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var inputString: String = ""
     @State private var showingResults = false
 
@@ -79,6 +81,20 @@ struct ContentView: View {
                 ResultsView(calculator: calculator, inputString: $inputString, showingResults: $showingResults)
             }
         }
+        .onChange(of: sync.pending, initial: true) { openPendingReceipt() }
+        .onChange(of: scenePhase) { openPendingReceipt() }
+    }
+
+    /// Shows a receipt from the phone, but only while the app is on screen,
+    /// so one delivered in the background still opens when you look.
+    private func openPendingReceipt() {
+        guard scenePhase == .active, let receipt = sync.pending else { return }
+        sync.markShown(receipt)
+        // Checked on the phone already, so skip the keypad and go to the coin.
+        calculator.billAmount = receipt.bill
+        calculator.taxAmount = receipt.tax
+        inputString = receipt.billCents
+        showingResults = true
     }
 
     private var displayAmount: String {
@@ -106,6 +122,9 @@ struct ContentView: View {
         guard !inputString.isEmpty else { return }
         let cents = Int(inputString) ?? 0
         calculator.billAmount = Double(cents) / 100.0
+        // Receipts skip the keypad, so a bill entered here is always typed by
+        // hand and has no receipt tax behind it.
+        calculator.taxAmount = 0
         showingResults = true
     }
 }
@@ -179,6 +198,10 @@ struct ResultsView: View {
             }
 
             row("Bill", currency(calculator.billAmount))
+
+            if calculator.taxAmount > 0 {
+                row("Tax & fees", currency(calculator.taxAmount))
+            }
 
             if calculator.people > 1 {
                 row("Each, \(calculator.people) people", currency(calculator.perPersonAmount), highlight: true)
@@ -266,5 +289,5 @@ struct SettingsView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(sync: WatchSync())
 }
