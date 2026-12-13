@@ -2,14 +2,15 @@
   "expo": {
     "name": "Tip Calculator",
     "slug": "tip-calculator",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ikeif.tip-calculator",
-      "appleTeamId": "6V569BWRK9"
+      "appleTeamId": "6V569BWRK9",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
