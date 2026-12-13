@@ -1,0 +1,29 @@
+# Changelog
+
+Notable changes to the phone and watch apps, which share one version.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/). How to cut a
+release is in the README under [Releasing](README.md#releasing).
+
+## [1.1.0] - Unreleased
+
+### Added
+- Split the bill between people, with an optional round-up of each share (#22).
+- Scan a receipt with the camera to fill in the bill and tax (#32).
+- A scanned receipt is sent to the watch, which opens straight to the tip (#40).
+- Tax & fees on the watch, shown when a scanned receipt includes them (#40).
+- App icon for the phone and watch (#28, #29).
+
+### Changed
+- The calculator is redesigned around a coin dial for picking the tip (#35, #37).
+- The watch matches the coin dial look and fits on screen without scrolling (#38).
+- The watch app now ships inside the iPhone app as its companion, and still works on its own (#40).
+- The phone app's name shows as "Tip Calculator" (#30).
+- Upgraded to Expo SDK 58 (#33).
+
+### Fixed
+- VoiceOver reads the tip amount along with the dial on the watch (#38).
+
+## [1.0.0]
+
+First version: tip calculator for iPhone and a standalone Apple Watch app.

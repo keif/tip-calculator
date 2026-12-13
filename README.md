@@ -175,6 +175,34 @@ CI runs them on a macOS runner for any PR that touches `TipCalculatorWatch/` or 
 
 ---
 
+## Releasing
+
+The phone and watch apps ship together under one version.
+
+- **Version:** `expo.version` in [`app.json`](app.json), as semver: a patch release for fixes, a minor one for features, a major one for breaking changes. `package.json` and `MARKETING_VERSION` in [`TipCalculatorWatch/project.yml`](TipCalculatorWatch/project.yml) carry the same number.
+- **Build number:** `expo.ios.buildNumber` in `app.json`, which App Store Connect needs to go up with every upload, even for the same version. `CURRENT_PROJECT_VERSION` in `project.yml` matches it.
+- On prebuild, `@bacons/apple-targets` copies both numbers into the embedded watch app. [`src/__tests__/version.test.ts`](src/__tests__/version.test.ts) fails if the copies drift apart or the version has no changelog section.
+
+Every PR with a user-facing change adds a line to the top section of [`CHANGELOG.md`](CHANGELOG.md). If that section is already a released version, start a new `## [x.y.z] - Unreleased` section above it and bump the version to match.
+
+To cut a release:
+
+1. On a branch, replace `Unreleased` with today's date in the changelog heading. Bump `ios.buildNumber` and `CURRENT_PROJECT_VERSION` if this version has been uploaded before. Merge it.
+2. Build and upload from `main`.
+3. Tag the release commit and push the tag:
+
+   ```bash
+   git tag -a v1.1.0 -m "Tip Calculator 1.1.0"
+   ```
+
+   ```bash
+   git push origin v1.1.0
+   ```
+
+4. Optionally, create a GitHub release from the tag and paste in the changelog section.
+
+---
+
 ## Status
 
 Early proof of concept. Both apps implement the full calculation flow; remaining
