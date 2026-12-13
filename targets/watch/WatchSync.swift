@@ -32,7 +32,8 @@ struct ScannedReceipt: Equatable {
 /// only the latest receipt matters and one sent while the watch app was closed
 /// is delivered the next time it opens.
 final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
-    @Published private(set) var receipt: ScannedReceipt?
+    /// The newest receipt that hasn't been on screen yet.
+    @Published private(set) var pending: ScannedReceipt?
 
     private static let shownKey = "lastShownReceiptSentAt"
     private let defaults: UserDefaults
@@ -47,28 +48,36 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
         WCSession.default.activate()
     }
 
-    /// The receipt to show for this context, or nil if it's unusable or was
-    /// already shown. Remembers what it returns so it only opens once.
-    func accept(_ context: [String: Any]) -> ScannedReceipt? {
+    /// The receipt in this context if it's usable and hasn't been shown.
+    /// Saves nothing: a receipt that arrives in the background and is lost
+    /// when watchOS ends the app must still open the next time.
+    func unshownReceipt(in context: [String: Any]) -> ScannedReceipt? {
         guard let receipt = ScannedReceipt(context: context),
               receipt.sentAt > defaults.double(forKey: Self.shownKey) else { return nil }
-        defaults.set(receipt.sentAt, forKey: Self.shownKey)
         return receipt
     }
 
-    private func show(_ context: [String: Any]) {
-        guard let receipt = accept(context) else { return }
-        DispatchQueue.main.async { self.receipt = receipt }
+    /// Call once the receipt is on screen, so it never opens again.
+    func markShown(_ receipt: ScannedReceipt) {
+        defaults.set(max(receipt.sentAt, defaults.double(forKey: Self.shownKey)), forKey: Self.shownKey)
+        if pending == receipt { pending = nil }
+    }
+
+    private func receive(_ context: [String: Any]) {
+        guard let receipt = unshownReceipt(in: context) else { return }
+        DispatchQueue.main.async {
+            if receipt.sentAt > self.pending?.sentAt ?? 0 { self.pending = receipt }
+        }
     }
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
-        // A context delivered while the app was suspended, and then killed
-        // before it was opened, is only kept here; it isn't sent again.
+        // A context delivered while the app was suspended is only kept here
+        // once the app has been ended; it isn't sent again.
         guard state == .activated else { return }
-        show(session.receivedApplicationContext)
+        receive(session.receivedApplicationContext)
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        show(applicationContext)
+        receive(applicationContext)
     }
 }
