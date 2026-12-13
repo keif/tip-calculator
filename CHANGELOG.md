@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-13
 
 ### Added
 - Split the bill between people, with an optional round-up of each share (#22).
