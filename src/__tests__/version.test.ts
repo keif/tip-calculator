@@ -23,6 +23,13 @@ describe('version', () => {
     expect(app.ios.buildNumber).toMatch(/^[1-9]\d*$/);
   });
 
+  // Play needs versionCode to go up with every upload, even across versions,
+  // so both stores share one build number that only ever goes up.
+  it('uses the same build number on Android', () => {
+    expect(Number.isInteger(app.android.versionCode)).toBe(true);
+    expect(app.android.versionCode).toBe(Number(app.ios.buildNumber));
+  });
+
   it('matches package.json', () => {
     expect(JSON.parse(read('package.json')).version).toBe(app.version);
   });
