@@ -43,3 +43,12 @@ describe('version', () => {
     expect(read('CHANGELOG.md')).toContain(`## [${app.version}]`);
   });
 });
+
+describe('store submission', () => {
+  // Writes ITSAppUsesNonExemptEncryption=false into Info.plist so TestFlight
+  // skips the export-compliance question. Only true while the app does no
+  // encryption beyond the system's HTTPS.
+  it('declares no non-exempt encryption', () => {
+    expect(app.ios.config.usesNonExemptEncryption).toBe(false);
+  });
+});
