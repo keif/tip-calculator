@@ -10,7 +10,10 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.ikeif.tip-calculator",
       "appleTeamId": "6V569BWRK9",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "versionCode": 1,
