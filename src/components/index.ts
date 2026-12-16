@@ -1,4 +1,5 @@
 export { BillInput } from './BillInput';
+export { Total } from './Total';
 export { TipDial } from './TipDial';
 export { RoundingPicker } from './RoundingPicker';
 export { PeopleStepper } from './PeopleStepper';

@@ -1,10 +1,10 @@
-# Tip Calculator
+# Just Jason's Tip
 
 A small tip calculator built two ways: a cross-platform **Expo / React Native** app (iOS, Android, web) and a companion **watchOS** app written in SwiftUI. Both implementations share the same calculation model — enter a bill, pick a tip percentage, and choose how you want the result rounded.
 
 <p align="center">
   <img src="screens/calculator-ios.png" alt="React Native app on iOS" width="300" />
-  <img src="screens/calculator-view.png" alt="watchOS calculator input" width="300" />
+  <img src="screens/calculator-view.png" alt="Tip screen on Apple Watch" width="300" />
 </p>
 
 ## Features
@@ -14,9 +14,10 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
   subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
   total but not tipped on. The text is read on the phone with Apple Vision and
   nothing is uploaded; you confirm or edit the amounts before they're used.
-- **Tip dial** you turn to set 0–30% (defaults to 20%)
-- **Rounding options** applied to either the **tip** or the **total**:
-  - `Exact` (no rounding), `Up` (ceiling), `Down` (floor), `Standard` (nearest)
+- **Tip dial** you turn to set 0–30% (defaults to 20%): the top of a coin, sunk into
+  the bottom of the screen, whose eyes follow the tip
+- **Rounding options** applied to **just the tip**, **the total** or **each share**:
+  - none, up (ceiling), down (floor) or nearest
 - **Live results** showing the tip amount and the final total
 - **Guardrails** on rounding:
   - A 0% tip disables rounding, so a rounded total can never invent a tip
@@ -29,7 +30,7 @@ tip-calculator/
 ├── App.tsx                     # React Native root component
 ├── modules/receipt-ocr/        # Local Expo module: on-device receipt OCR (Apple Vision)
 ├── src/                        # React Native app source
-│   ├── components/             # BillInput, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner
+│   ├── components/             # BillInput, Total, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner
 │   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
 │   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
 │   ├── utils/parseReceipt.ts   # Picks bill/tax out of receipt text (pure, unit-tested)
@@ -54,7 +55,7 @@ On the phone, **Tax & fees** is added to what's owed without being tipped on:
 `bill` in the rules above becomes `bill + tax`, except when computing the raw tip.
 The watch has no tax keypad; tax reaches it only with a receipt scanned on the phone.
 
-A 0% tip forces the rounding mode to `Exact` in either case. See
+A 0% tip forces the rounding mode to none in either case. See
 [`src/utils/calculateTip.ts`](src/utils/calculateTip.ts) (TypeScript) and
 [`targets/watch/TipCalculator.swift`](targets/watch/TipCalculator.swift)
 (Swift) for the two implementations.
@@ -107,7 +108,7 @@ CI runs both on every pull request.
 ## watchOS app
 
 A watchOS app ("Just Jason's Tip") with a Calculator-style keypad for entering
-the bill, a gold coin turned by the Digital Crown for the tip percentage, and a
+the bill, the same coin turned by the Digital Crown for the tip percentage, and a
 tap-through to rounding and splitting. A receipt scanned on the iPhone is sent to
 the watch over Watch Connectivity: the bill and tax arrive and the watch opens
 straight to the coin.
@@ -192,7 +193,7 @@ To cut a release:
 3. Tag the release commit and push the tag:
 
    ```bash
-   git tag -a v1.1.0 -m "Tip Calculator 1.1.0"
+   git tag -a v1.1.0 -m "Just Jason's Tip 1.1.0"
    ```
 
    ```bash

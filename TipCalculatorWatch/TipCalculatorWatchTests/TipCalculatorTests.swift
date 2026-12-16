@@ -120,11 +120,20 @@ final class TipCalculatorTests: XCTestCase {
         XCTAssertEqual(String(format: "%.2f", calc.tipAmount), "0.00")
     }
 
-    /// Same rim positions as percentToAngle in src/utils/dial.ts.
-    func testCoinMarkerMatchesThePhone() {
-        XCTAssertEqual(CoinDial.angle(for: 0), -150)
+    /// Same rim positions and expressions as src/utils/dial.ts.
+    func testCoinMatchesThePhone() {
+        XCTAssertEqual(CoinDial.angle(for: 0), -37.5)
         XCTAssertEqual(CoinDial.angle(for: 15), 0)
-        XCTAssertEqual(CoinDial.angle(for: 20), 50)
-        XCTAssertEqual(CoinDial.angle(for: 30), 150)
+        XCTAssertEqual(CoinDial.angle(for: 20), 12.5)
+        XCTAssertEqual(CoinDial.angle(for: 30), 37.5)
+
+        XCTAssertEqual(CoinDial.eyelid(for: 0), 0.62, accuracy: 1e-9)
+        XCTAssertEqual(CoinDial.eyelid(for: 20), 0.344, accuracy: 1e-3)
+        XCTAssertEqual(CoinDial.eyelid(for: 30), 0)
+
+        XCTAssertEqual(CoinDial.gaze(for: 0), -1)
+        XCTAssertEqual(CoinDial.gaze(for: 15), 0)
+        XCTAssertEqual(CoinDial.gaze(for: 20), 1)
+        XCTAssertEqual(CoinDial.gaze(for: 30), 1)
     }
 }

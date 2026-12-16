@@ -5,7 +5,7 @@
 module.exports = {
   type: 'watch',
   name: 'TipCalculatorWatch',
-  displayName: 'Tip Calculator',
+  displayName: "Just Jason's Tip",
   bundleIdentifier: '.watchkitapp',
   deploymentTarget: '10.0',
   icon: './icon.png',

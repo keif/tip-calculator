@@ -1,17 +1,16 @@
 import SwiftUI
 
-/// Colours and type shared with the phone app; keep in sync with
-/// src/constants/theme.ts.
+/// Colours and type shared with the phone app (src/constants/theme.ts). The
+/// phone is ink on mint; the watch is mint on black, because watchOS always
+/// draws the clock in white and it would vanish on mint.
 enum Theme {
-    static let background = Color(hex: 0x0E1116)
-    static let surface = Color(hex: 0x1D232D)
-    static let outline = Color(hex: 0x4B5565)
-    static let muted = Color(hex: 0xAAB2BF)
-    static let gold = Color(hex: 0xFFD46B)
-    static let goldDeep = Color(hex: 0xF5A623)
-    static let engraving = Color(hex: 0xC97A00)
-    /// Text on gold.
-    static let ink = Color(hex: 0x3B2600)
+    static let background = Color.black
+    static let surface = Color(hex: 0x1D2B24)
+    static let tickOff = Color(hex: 0x2C5546)
+    static let mint = Color(hex: 0x8FD3BC)
+    static let coin = Color(hex: 0xFFC72C)
+    /// Drawn and written on the coin.
+    static let ink = Color(hex: 0x1D2B24)
 
     /// Barlow Condensed, bundled in Fonts/ (SIL OFL) and listed under
     /// UIAppFonts in project.yml.

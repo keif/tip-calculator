@@ -15,19 +15,9 @@ export function PeopleStepper({ value, onValueChange, perPersonAmount }: PeopleS
 
   return (
     <View style={styles.container}>
-      <View style={styles.share}>
-        <Text style={styles.label} maxFontSizeMultiplier={1.5}>
-          {value === 1 ? 'for 1 person' : `each, ${value} people`}
-        </Text>
-        <Text
-          style={styles.amount}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1.2}
-        >
-          ${perPersonAmount.toFixed(2)}
-        </Text>
-      </View>
+      <Text style={styles.share} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+        {value === 1 ? 'Just Jason' : `$${perPersonAmount.toFixed(2)} each`}
+      </Text>
       <TouchableOpacity
         style={[styles.button, !canDecrement && styles.buttonDisabled]}
         onPress={() => onValueChange(value - 1)}
@@ -63,24 +53,16 @@ const styles = StyleSheet.create({
   share: {
     flex: 1,
     marginRight: 12,
-  },
-  label: {
-    fontFamily: FONTS.medium,
-    fontSize: 20,
-    color: COLORS.muted,
-  },
-  amount: {
     fontFamily: FONTS.bold,
-    fontSize: 46,
-    lineHeight: 50,
-    color: COLORS.gold,
+    fontSize: 30,
+    color: COLORS.ink,
   },
   button: {
     width: 50,
     height: 50,
     borderRadius: 25,
     borderWidth: 2,
-    borderColor: COLORS.outline,
+    borderColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -91,13 +73,13 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     fontSize: 28,
     lineHeight: 32,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   value: {
     minWidth: 46,
     textAlign: 'center',
     fontFamily: FONTS.semibold,
     fontSize: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
 });

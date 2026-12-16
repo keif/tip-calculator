@@ -22,8 +22,8 @@ including rows 26–32 (tax & fees).
   at least `bill`, since `(bill / people) × people` can land a hair under `bill` in
   floating point and show a `-0.00` tip) and `tip = total − bill`. Rounding applies per head, so the group total can rise by
   up to `people − 1` dollars over rounding the total once.
-- **Round How:** `Exact` (no rounding), `Up` (ceiling), `Down` (floor),
-  `Standard` (nearest).
+- **Round How:** `Exact` (no rounding; "none" in the apps), `Up` (ceiling), `Down` (floor),
+  `Standard` ("nearest" in the apps).
 - A **0% tip** forces `Round How` to `Exact`, regardless of the selected mode.
 - **Each pays** is `total / people` rounded **up to the next cent**, so the group
   never comes up short. When the total doesn't split evenly, the group overpays

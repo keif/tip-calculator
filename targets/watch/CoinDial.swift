@@ -1,79 +1,84 @@
 import SwiftUI
 
-/// The gold coin from the phone app. The Digital Crown turns it (see
-/// ResultsView); this view only draws the current state.
+/// The top of the coin from the phone app, sunk into the bottom of the screen.
+/// The Digital Crown turns it (see ResultsView); this view only draws it.
 struct CoinDial: View {
     let percent: Double
-    let total: Double
-    let tip: Double
 
     static let range: ClosedRange<Double> = 0...30
+    private static let middle = (range.lowerBound + range.upperBound) / 2
 
-    /// Where a percentage sits on the rim, matching the phone: 0 is straight
-    /// up, clockwise positive, 10 degrees per 1%.
+    // The next three match src/utils/dial.ts.
+
+    /// Where a percentage sits on the rim: 0 is straight up, clockwise positive.
     static func angle(for percent: Double) -> Double {
-        (percent - (range.lowerBound + range.upperBound) / 2) * 10
+        (percent - middle) * 2.5
+    }
+
+    /// How much of each eye the lid covers, 0 (wide open) to 1.
+    static func eyelid(for percent: Double) -> Double {
+        let share = percent / range.upperBound
+        return 0.62 * (1 - share * share)
+    }
+
+    /// Which way the eyes look: -1 left, 0 straight at you, 1 right.
+    static func gaze(for percent: Double) -> Double {
+        min(1, max(-1, (percent - middle) / 5))
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            let size = min(geometry.size.width, geometry.size.height)
+        Canvas { context, size in
+            let tickSpace = 14.0
+            // Wide enough to run off both sides, like the phone.
+            let radius = size.width * 0.6
+            let center = CGPoint(x: size.width / 2, y: tickSpace + radius)
 
-            ZStack {
-                ForEach(Int(Self.range.lowerBound)...Int(Self.range.upperBound), id: \.self) { tick in
-                    let major = tick % 5 == 0
-                    VStack {
-                        Capsule()
-                            .fill(Double(tick) <= percent ? Theme.gold : Theme.outline)
-                            .frame(width: 2, height: major ? size * 0.05 : size * 0.03)
-                            .padding(.top, major ? 0 : size * 0.01)
-                        Spacer()
-                    }
-                    .rotationEffect(.degrees(Self.angle(for: Double(tick))))
-                }
-
-                Circle()
-                    .fill(LinearGradient(colors: [Theme.gold, Theme.goldDeep], startPoint: .top, endPoint: .bottom))
-                    .padding(size * 0.09)
-
-                Circle()
-                    .stroke(Theme.engraving, lineWidth: 1.5)
-                    .padding(size * 0.18)
-
-                VStack {
-                    Circle()
-                        .fill(Theme.ink)
-                        .frame(width: size * 0.06, height: size * 0.06)
-                        .padding(.top, size * 0.11)
-                    Spacer()
-                }
-                .rotationEffect(.degrees(Self.angle(for: percent)))
-
-                VStack(spacing: 0) {
-                    Text("Total")
-                        .font(Theme.font(size * 0.075))
-                    Text("$\(total, specifier: "%.2f")")
-                        .font(Theme.font(size * 0.2, .bold))
-                        .minimumScaleFactor(0.4)
-                        .lineLimit(1)
-                    Text("\(Int(percent))% tip")
-                        .font(Theme.font(size * 0.09))
-                    Text("$\(tip, specifier: "%.2f")")
-                        .font(Theme.font(size * 0.075))
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(1)
-                }
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, size * 0.22)
+            func mark(_ degrees: Double, from inner: Double, to outer: Double, width: Double, _ color: Color, cap: CGLineCap = .butt) {
+                let angle = degrees * .pi / 180
+                var line = Path()
+                line.move(to: CGPoint(x: center.x + inner * sin(angle), y: center.y - inner * cos(angle)))
+                line.addLine(to: CGPoint(x: center.x + outer * sin(angle), y: center.y - outer * cos(angle)))
+                context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: cap))
             }
-            .frame(width: size, height: size)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            func circle(_ x: Double, _ y: Double, _ r: Double) -> Path {
+                Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            }
+
+            for tick in stride(from: Self.range.lowerBound, through: Self.range.upperBound, by: 1) {
+                let length = tick.truncatingRemainder(dividingBy: 5) == 0 ? 8.0 : 4.0
+                mark(Self.angle(for: tick), from: radius + 5, to: radius + 5 + length, width: 2,
+                     tick <= percent ? Theme.mint : Theme.tickOff, cap: .round)
+            }
+
+            context.fill(circle(center.x, center.y, radius), with: .color(Theme.coin))
+            for reed in 0..<84 {
+                mark(Double(reed) * 360 / 84 + Self.angle(for: percent), from: radius * 0.91, to: radius, width: 2.5, Theme.ink)
+            }
+            context.stroke(circle(center.x, center.y, radius * 0.84), with: .color(Theme.ink), lineWidth: 2.5)
+
+            // Centred in the coin that's showing, so a squat coin keeps its face.
+            let eye = min(radius * 0.17, (size.height - tickSpace - radius * 0.16) * 0.36)
+            let eyeY = center.y - radius * 0.84 + (size.height - tickSpace - radius * 0.16) * 0.48
+            for side in [-1.0, 1.0] {
+                let x = center.x + side * eye * 1.25
+                let lidY = eyeY - eye + Self.eyelid(for: percent) * eye * 2
+
+                var open = context
+                open.clip(to: Path(CGRect(x: x - eye, y: lidY, width: eye * 2, height: eye * 2)))
+                open.fill(circle(x, eyeY, eye), with: .color(.white))
+                open.fill(circle(x + Self.gaze(for: percent) * eye * 0.36, eyeY, eye / 2), with: .color(Theme.ink))
+
+                var lid = Path()
+                lid.move(to: CGPoint(x: x - eye * 1.08, y: lidY))
+                lid.addLine(to: CGPoint(x: x + eye * 1.08, y: lidY))
+                context.stroke(lid, with: .color(Theme.ink), style: StrokeStyle(lineWidth: eye * 0.24, lineCap: .round))
+            }
         }
-        .aspectRatio(1, contentMode: .fit)
     }
 }
 
 #Preview {
-    CoinDial(percent: 20, total: 77.76, tip: 12.96)
+    CoinDial(percent: 20)
         .background(Theme.background)
 }

@@ -11,34 +11,35 @@ interface RoundingPickerProps {
   onTargetChange: (value: RoundingTarget) => void;
 }
 
-interface ChipsProps<T extends string> {
+interface ChoicesProps<T extends string> {
   label: string;
   options: { label: string; value: T }[];
   selected: T;
   onSelect: (value: T) => void;
 }
 
-function Chips<T extends string>({ label, options, selected, onSelect }: ChipsProps<T>) {
+function Choices<T extends string>({ label, options, selected, onSelect }: ChoicesProps<T>) {
   return (
-    <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((option) => {
         const active = option.value === selected;
         return (
           <TouchableOpacity
             key={option.value}
-            style={[styles.chip, active && styles.chipActive]}
+            style={styles.choice}
             onPress={() => onSelect(option.value)}
             accessibilityRole="radio"
             accessibilityState={{ checked: active }}
           >
-            <Text
-              style={[styles.chipText, active && styles.chipTextActive]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.2}
-            >
-              {option.label}
-            </Text>
+            <View style={[styles.underline, active && styles.underlineActive]}>
+              <Text
+                style={[styles.choiceText, active && styles.choiceTextActive]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                {option.label}
+              </Text>
+            </View>
           </TouchableOpacity>
         );
       })}
@@ -46,50 +47,59 @@ function Chips<T extends string>({ label, options, selected, onSelect }: ChipsPr
   );
 }
 
+/** Reads as a sentence across the two rows: "Round up / just the tip". */
 export function RoundingPicker({ mode, onModeChange, target, onTargetChange }: RoundingPickerProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label} maxFontSizeMultiplier={1.5}>
+      <Text style={styles.label} maxFontSizeMultiplier={1.2}>
         Round
       </Text>
-      <Chips label="Round what" options={ROUNDING_TARGET_OPTIONS} selected={target} onSelect={onTargetChange} />
-      <Chips label="Round how" options={ROUNDING_OPTIONS} selected={mode} onSelect={onModeChange} />
+      <View style={styles.rows}>
+        <Choices label="Round how" options={ROUNDING_OPTIONS} selected={mode} onSelect={onModeChange} />
+        <Choices label="Round what" options={ROUNDING_TARGET_OPTIONS} selected={target} onSelect={onTargetChange} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 8,
+    flexDirection: 'row',
+    columnGap: 16,
   },
   label: {
+    marginTop: 8,
     fontFamily: FONTS.medium,
-    fontSize: 20,
+    fontSize: 21,
     color: COLORS.muted,
   },
-  chips: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  chip: {
+  rows: {
     flex: 1,
+  },
+  choices: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  choice: {
+    minWidth: 44,
     minHeight: 44,
-    borderRadius: 22,
-    paddingHorizontal: 6,
-    alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
   },
-  chipActive: {
-    backgroundColor: COLORS.gold,
-  },
-  chipText: {
+  choiceText: {
     fontFamily: FONTS.medium,
-    fontSize: 19,
-    color: COLORS.text,
+    fontSize: 21,
+    color: COLORS.muted,
   },
-  chipTextActive: {
-    fontFamily: FONTS.semibold,
+  choiceTextActive: {
+    fontFamily: FONTS.bold,
     color: COLORS.ink,
+  },
+  underline: {
+    alignSelf: 'flex-start',
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+  },
+  underlineActive: {
+    borderBottomColor: COLORS.ink,
   },
 });
