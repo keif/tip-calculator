@@ -1,4 +1,4 @@
-# Tip Calculator - Development Plan
+# Just Jason's Tip - Development Plan
 
 ## Overview
 

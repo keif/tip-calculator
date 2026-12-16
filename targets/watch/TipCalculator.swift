@@ -1,16 +1,16 @@
 import Foundation
 
 enum RoundingMode: String, CaseIterable {
-    case none = "Exact"
+    case none = "None"
     case up = "Up"
     case down = "Down"
-    case standard = "Standard"
+    case standard = "Nearest"
 }
 
 enum RoundingTarget: String, CaseIterable {
-    case tip = "Tip"
-    case total = "Total"
-    case person = "Per person"
+    case tip = "Just the tip"
+    case total = "The total"
+    case person = "Each share"
 }
 
 /// Tip model for the watch. Must stay in sync with src/utils/calculateTip.ts;

@@ -85,9 +85,12 @@ export function BillInput({
             value={value}
             onChangeText={handleChange}
             keyboardType="decimal-pad"
+            // The keypad covers the coin and has no key to close it; on iOS this
+            // adds a Done button above it.
+            returnKeyType="done"
             placeholder="0.00"
             placeholderTextColor={COLORS.muted}
-            selectionColor={COLORS.gold}
+            selectionColor={COLORS.ink}
             maxFontSizeMultiplier={1.2}
           />
         </View>
@@ -133,7 +136,7 @@ const styles = StyleSheet.create({
   amount: {
     fontFamily: FONTS.semibold,
     fontSize: 44,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   amountMedium: {
     fontSize: 32,
@@ -150,7 +153,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     borderBottomWidth: 2,
-    borderBottomColor: COLORS.outline,
+    borderBottomColor: COLORS.ink,
   },
   sizer: {
     opacity: 0,
@@ -176,12 +179,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.muted,
+    backgroundColor: COLORS.ink,
   },
   clearText: {
     fontSize: 13,
     lineHeight: 16,
     fontWeight: '700',
-    color: COLORS.background,
+    color: COLORS.white,
   },
 });

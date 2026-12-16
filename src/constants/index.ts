@@ -6,16 +6,16 @@ export const TIP_PERCENT = {
 } as const;
 
 export const ROUNDING_OPTIONS: { label: string; value: import('../types').RoundingMode }[] = [
-  { label: 'None', value: 'none' },
-  { label: 'Up', value: 'up' },
-  { label: 'Down', value: 'down' },
-  { label: 'Standard', value: 'standard' },
+  { label: 'none', value: 'none' },
+  { label: 'up', value: 'up' },
+  { label: 'down', value: 'down' },
+  { label: 'nearest', value: 'standard' },
 ];
 
 export const ROUNDING_TARGET_OPTIONS: { label: string; value: import('../types').RoundingTarget }[] = [
-  { label: 'Tip', value: 'tip' },
-  { label: 'Total', value: 'total' },
-  { label: 'Per person', value: 'person' },
+  { label: 'just the tip', value: 'tip' },
+  { label: 'the total', value: 'total' },
+  { label: 'each share', value: 'person' },
 ];
 
 export const PEOPLE = {

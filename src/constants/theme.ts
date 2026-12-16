@@ -1,14 +1,13 @@
+// Flat colour only: no gradients, shadows or tints.
 export const COLORS = {
-  background: '#0E1116',
-  surface: '#1D232D',
-  outline: '#4B5565',
-  text: '#FFFFFF',
-  muted: '#AAB2BF',
-  gold: '#FFD46B',
-  goldDeep: '#F5A623',
-  engraving: '#C97A00',
-  /** Text on gold. */
-  ink: '#3B2600',
+  mint: '#8FD3BC',
+  /** Decorative lines on mint; too faint for anything that has to be read. */
+  mintLine: '#5FAE95',
+  coin: '#FFC72C',
+  ink: '#1D2B24',
+  /** Secondary text on mint or coin. */
+  muted: '#2C5546',
+  white: '#FFFFFF',
 } as const;
 
 // Custom fonts carry their own weight; don't combine these with fontWeight.

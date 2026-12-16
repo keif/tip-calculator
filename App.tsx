@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { BarlowCondensed_500Medium } from '@expo-google-fonts/barlow-condensed/500Medium';
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   BillInput,
+  Total,
   TipDial,
   PeopleStepper,
   RoundingPicker,
@@ -40,7 +41,6 @@ export default function App() {
     totalAmount,
     perPersonAmount,
   } = useTipCalculator();
-  const [turningDial, setTurningDial] = useState(false);
   const billInputRef = useRef<TextInputInstance>(null);
   // On a load error, carry on with the system font rather than a blank screen.
   const [fontsLoaded, fontError] = useFonts({
@@ -53,13 +53,13 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         {/* Fits without scrolling on most phones; small ones and large text scroll. */}
         <ScrollView
+          style={styles.scroll}
           contentContainerStyle={styles.content}
           alwaysBounceVertical={false}
           automaticallyAdjustKeyboardInsets
-          scrollEnabled={!turningDial}
           keyboardShouldPersistTaps="handled"
         >
           <View>
@@ -86,19 +86,12 @@ export default function App() {
             />
           </View>
 
-          <TipDial
-            value={tipPercentage}
-            onValueChange={setTipPercentage}
-            tipAmount={tipAmount}
-            totalAmount={totalAmount}
-            onTurningChange={setTurningDial}
-          />
+          <Total totalAmount={totalAmount} tipAmount={tipAmount} tipPercentage={tipPercentage} />
 
           <PeopleStepper
             value={people}
             onValueChange={setPeople}
-            // Shares round up to the cent; alone, match the total exactly.
-            perPersonAmount={people === 1 ? totalAmount : perPersonAmount}
+            perPersonAmount={perPersonAmount}
           />
 
           <RoundingPicker
@@ -108,7 +101,14 @@ export default function App() {
             onTargetChange={setRoundingTarget}
           />
         </ScrollView>
-        <StatusBar style="light" />
+        {/* Outside the scroll view: always under your thumb, and turning never scrolls. */}
+        <TipDial
+          value={tipPercentage}
+          onValueChange={setTipPercentage}
+          tipAmount={tipAmount}
+          totalAmount={totalAmount}
+        />
+        <StatusBar style="dark" />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -117,12 +117,15 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.mint,
+  },
+  scroll: {
+    flex: 1,
   },
   content: {
     flexGrow: 1,
     justifyContent: 'space-between',
-    gap: 16,
+    gap: 12,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',

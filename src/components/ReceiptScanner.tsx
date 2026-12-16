@@ -107,11 +107,11 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         style={styles.scanButton}
         onPress={chooseSource}
         disabled={busy}
-        hitSlop={4}
+        hitSlop={8}
         accessibilityRole="button"
       >
         {busy ? (
-          <ActivityIndicator color={COLORS.gold} />
+          <ActivityIndicator color={COLORS.ink} />
         ) : (
           <Text style={styles.scanText} maxFontSizeMultiplier={1.2}>
             Scan receipt
@@ -198,31 +198,26 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
 
 const styles = StyleSheet.create({
   scanButton: {
-    minWidth: 112,
-    minHeight: 36,
-    marginTop: 6,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    alignItems: 'center',
+    minHeight: 28,
+    alignSelf: 'flex-start',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    borderBottomWidth: 2,
+    borderBottomColor: COLORS.ink,
   },
   scanText: {
     fontFamily: FONTS.semibold,
-    fontSize: 18,
-    color: COLORS.gold,
+    fontSize: 20,
+    color: COLORS.ink,
   },
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(29,43,36,0.6)',
   },
   sheet: {
     flexGrow: 0,
     maxHeight: '90%',
-    backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    backgroundColor: COLORS.coin,
   },
   sheetContent: {
     padding: 24,
@@ -232,7 +227,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FONTS.bold,
     fontSize: 28,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   note: {
     fontFamily: FONTS.medium,
@@ -240,7 +235,8 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   warning: {
-    color: COLORS.gold,
+    fontFamily: FONTS.bold,
+    color: COLORS.ink,
   },
   chipsLabel: {
     marginTop: 8,
@@ -256,14 +252,14 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 44,
     justifyContent: 'center',
-    borderRadius: 22,
     paddingHorizontal: 14,
-    backgroundColor: COLORS.background,
+    borderWidth: 2,
+    borderColor: COLORS.ink,
   },
   chipText: {
     fontFamily: FONTS.medium,
     fontSize: 19,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   actions: {
     flexDirection: 'row',
@@ -273,29 +269,27 @@ const styles = StyleSheet.create({
   secondary: {
     flex: 1,
     height: 50,
-    borderRadius: 25,
     borderWidth: 2,
-    borderColor: COLORS.outline,
+    borderColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryText: {
     fontFamily: FONTS.semibold,
     fontSize: 20,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   primary: {
     flex: 1,
     height: 50,
-    borderRadius: 25,
-    backgroundColor: COLORS.gold,
+    backgroundColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryText: {
     fontFamily: FONTS.semibold,
     fontSize: 20,
-    color: COLORS.ink,
+    color: COLORS.coin,
   },
   disabled: {
     opacity: 0.4,

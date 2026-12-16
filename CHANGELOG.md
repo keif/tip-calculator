@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
+## [1.2.0] - Unreleased
+
+### Changed
+- New look and icon for the phone and watch: a coin peeking over the edge, with eyes that follow the tip.
+- The app is called "Just Jason's Tip" everywhere, including under the icon.
+- The phone's coin dial sits at the bottom of the screen, under your thumb.
+- On the watch, rounding and splitting moved to a button at the top of the tip screen.
+- Rounding choices read "just the tip", "the total" and "each share", and "Standard" is now "nearest".
+
+### Added
+- A Done button above the number pad on iPhone.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

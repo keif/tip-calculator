@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Tip Calculator",
+    "name": "Just Jason's Tip",
     "slug": "tip-calculator",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ikeif.tip-calculator",
@@ -19,7 +19,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0A6EF0"
+        "backgroundColor": "#8FD3BC"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -31,8 +31,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Tip Calculator uses the camera to read the amount off a receipt. The photo stays on your phone.",
-          "photosPermission": "Tip Calculator reads the amount off a receipt photo you choose. The photo stays on your phone.",
+          "cameraPermission": "Just Jason's Tip uses the camera to read the amount off a receipt. The photo stays on your phone.",
+          "photosPermission": "Just Jason's Tip reads the amount off a receipt photo you choose. The photo stays on your phone.",
           "microphonePermission": false
         }
       ],
@@ -41,7 +41,8 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0E1116"
+          "backgroundColor": "#8FD3BC",
+          "imageWidth": 200
         }
       ],
       "expo-font",
