@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
+## [1.3.0] - Unreleased
+
+### Added
+- An optional tip jar on iPhone and iPad: leave a tip for Jason through the App Store. It unlocks nothing and never prompts.
+
 ## [1.2.0] - 2026-12-16
 
 ### Changed
