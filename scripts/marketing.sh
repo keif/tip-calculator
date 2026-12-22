@@ -11,6 +11,9 @@ BUILD="$PWD/.marketing-build"
 PHONES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)")
 WATCH="Apple Watch Ultra 3 (49mm)"
 
+# prebuild --clean replaces ios/ and cleanup deletes it, so never touch an existing one.
+if [ -e ios ]; then echo "ios/ already exists; move it aside before running this." >&2; exit 1; fi
+
 cleanup() {
   # boot() runs in a subshell, so find our simulators by name prefix.
   xcrun simctl list devices | sed -n 's/^ *mkt-.*(\([0-9A-F-]\{36\}\)).*/\1/p' | xargs -n1 xcrun simctl delete 2>/dev/null || true
