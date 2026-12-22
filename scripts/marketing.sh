@@ -10,13 +10,14 @@ OUT="$PWD/marketing/$VERSION"
 BUILD="$PWD/.marketing-build"
 PHONES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)")
 WATCH="Apple Watch Ultra 3 (49mm)"
+PREFIX="mkt-$$-"  # per run, so cleanup never touches another run's simulators
 
 # prebuild --clean replaces ios/ and cleanup deletes it, so never touch an existing one.
 if [ -e ios ]; then echo "ios/ already exists; move it aside before running this." >&2; exit 1; fi
 
 cleanup() {
-  # boot() runs in a subshell, so find our simulators by name prefix.
-  xcrun simctl list devices | sed -n 's/^ *mkt-.*(\([0-9A-F-]\{36\}\)).*/\1/p' | xargs -n1 xcrun simctl delete 2>/dev/null || true
+  # boot() runs in a subshell, so find this run's simulators by name prefix.
+  xcrun simctl list devices | sed -n "s/^ *$PREFIX.*(\([0-9A-F-]\{36\}\)).*/\1/p" | xargs -n1 xcrun simctl delete 2>/dev/null || true
   [ -f "$BUILD/package.json" ] && cp "$BUILD/package.json" "$BUILD/app.json" .
   rm -rf ios "$BUILD"
 }
@@ -34,7 +35,7 @@ xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .x
 APP=$(find "$BUILD/dd/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
 
 boot() { # name -> udid of a fresh simulator, booted with a clean status bar
-  local id; id=$(xcrun simctl create "mkt-$1" "$1")
+  local id; id=$(xcrun simctl create "$PREFIX$1" "$1")
   xcrun simctl bootstatus "$id" -b >/dev/null
   xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged \
     --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null || true
