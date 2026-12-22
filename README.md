@@ -209,3 +209,9 @@ To cut a release:
 Early proof of concept. Both apps implement the full calculation flow; remaining
 work (App Store prep, app icon, cross-device watch layout polish) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+
+---
+
+## License
+
+Copyright © 2026 Fully Baked Labs. All rights reserved.
