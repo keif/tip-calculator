@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
+## [1.2.1] - Unreleased
+
+### Changed
+- The phone and watch remember how you round, and what, instead of starting at "none" and "just the tip" every time.
+
 ## [1.2.0] - 2026-12-16
 
 ### Changed

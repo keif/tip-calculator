@@ -39,7 +39,7 @@ targets:
         PRODUCT_NAME: Tip Calculator
         # Stable module name for `@testable import` (PRODUCT_NAME has a space).
         PRODUCT_MODULE_NAME: TipCalculatorWatch
-        MARKETING_VERSION: 1.2.0
+        MARKETING_VERSION: 1.2.1
         CURRENT_PROJECT_VERSION: 2
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 5.0

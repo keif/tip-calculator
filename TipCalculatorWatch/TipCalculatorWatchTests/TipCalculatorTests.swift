@@ -60,7 +60,8 @@ final class TipCalculatorTests: XCTestCase {
 
     private func calculator(bill: Double, tax: Double = 0, tipPercent: Double, people: Int = 1,
                             target: RoundingTarget, mode: RoundingMode) -> TipCalculator {
-        let calc = TipCalculator()
+        // Its own store, so setting rounding here doesn't change what the watch app remembers.
+        let calc = TipCalculator(defaults: UserDefaults(suiteName: "TipCalculatorTests")!)
         calc.billAmount = bill
         calc.taxAmount = tax
         calc.tipPercentage = tipPercent

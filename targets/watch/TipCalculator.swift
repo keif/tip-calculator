@@ -23,9 +23,27 @@ class TipCalculator: ObservableObject {
     /// keypad entry for it; it only arrives with a receipt scanned on the phone.
     @Published var taxAmount: Double = 0
     @Published var tipPercentage: Double = 20
-    @Published var roundingMode: RoundingMode = .none
-    @Published var roundingTarget: RoundingTarget = .tip
+    // Remembered between launches. Saved by case name, so relabelling a
+    // choice doesn't lose it.
+    @Published var roundingMode: RoundingMode = .none {
+        didSet { defaults.set("\(roundingMode)", forKey: Self.modeKey) }
+    }
+    @Published var roundingTarget: RoundingTarget = .tip {
+        didSet { defaults.set("\(roundingTarget)", forKey: Self.targetKey) }
+    }
     @Published var people: Int = 1
+
+    private static let modeKey = "roundingMode"
+    private static let targetKey = "roundingTarget"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let mode = defaults.string(forKey: Self.modeKey)
+        let target = defaults.string(forKey: Self.targetKey)
+        roundingMode = RoundingMode.allCases.first { "\($0)" == mode } ?? .none
+        roundingTarget = RoundingTarget.allCases.first { "\($0)" == target } ?? .tip
+    }
 
     var tipAmount: Double { result.tip }
     var totalAmount: Double { result.total }

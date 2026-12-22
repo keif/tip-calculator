@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RoundingMode, RoundingTarget } from '../types';
 import { calculateTip } from '../utils/calculateTip';
+import { loadRoundingPreference, saveRoundingPreference } from '../utils/roundingPreference';
 import { PEOPLE, TIP_PERCENT } from '../constants';
 
 export function useTipCalculator() {
@@ -10,6 +11,27 @@ export function useTipCalculator() {
   const [roundingMode, setRoundingMode] = useState<RoundingMode>('none');
   const [roundingTarget, setRoundingTarget] = useState<RoundingTarget>('tip');
   const [people, setPeople] = useState<number>(PEOPLE.DEFAULT);
+
+  // Start with the rounding chosen last time. A tap that lands before the saved
+  // choice has loaded wins, and is what gets saved.
+  const chosen = useRef(false);
+  // Counts taps, so tapping the choice that's already selected still saves.
+  const [choices, setChoices] = useState(0);
+  useEffect(() => {
+    loadRoundingPreference().then((saved) => {
+      if (!saved || chosen.current) return;
+      setRoundingMode(saved.mode);
+      setRoundingTarget(saved.target);
+    });
+  }, []);
+  useEffect(() => {
+    if (chosen.current) saveRoundingPreference({ mode: roundingMode, target: roundingTarget });
+  }, [roundingMode, roundingTarget, choices]);
+  const chooseRounding = <T,>(set: (value: T) => void) => (value: T) => {
+    chosen.current = true;
+    set(value);
+    setChoices((count) => count + 1);
+  };
 
   const calculation = useMemo(
     () => calculateTip(billAmount, tipPercentage, roundingMode, roundingTarget, people, taxAmount),
@@ -24,9 +46,9 @@ export function useTipCalculator() {
     tipPercentage,
     setTipPercentage,
     roundingMode,
-    setRoundingMode,
+    setRoundingMode: chooseRounding(setRoundingMode),
     roundingTarget,
-    setRoundingTarget,
+    setRoundingTarget: chooseRounding(setRoundingTarget),
     people,
     setPeople,
     ...calculation,

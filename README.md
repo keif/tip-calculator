@@ -18,6 +18,7 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
   the bottom of the screen, whose eyes follow the tip
 - **Rounding options** applied to **just the tip**, **the total** or **each share**:
   - none, up (ceiling), down (floor) or nearest
+  - Each device remembers your choice for next time
 - **Live results** showing the tip amount and the final total
 - **Guardrails** on rounding:
   - A 0% tip disables rounding, so a rounded total can never invent a tip
