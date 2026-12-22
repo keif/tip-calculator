@@ -214,4 +214,4 @@ in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
 
 ## License
 
-Copyright © 2026 Fully Baked Labs. All rights reserved.
+Copyright © 2026 Fully Baked Labs LLC. All rights reserved.
