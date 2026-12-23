@@ -15,6 +15,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import ReceiptOcr from '../../modules/receipt-ocr';
 import { COLORS, FONTS } from '../constants/theme';
+import { money } from '../utils/money';
 import { groupRows, parseReceipt, ReceiptReading } from '../utils/parseReceipt';
 import { BillInput } from './BillInput';
 
@@ -141,17 +142,17 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
               </Text>
             )}
             {reading?.total != null && (
-              <Text style={styles.note}>Receipt total: ${reading.total.toFixed(2)}</Text>
+              <Text style={styles.note}>Receipt total: {money.format(reading.total)}</Text>
             )}
             {reading?.gratuity != null && (
               <Text style={[styles.note, styles.warning]}>
-                This receipt already includes a ${reading.gratuity.toFixed(2)} tip or service
+                This receipt already includes a {money.format(reading.gratuity)} tip or service
                 charge. You may want to set the tip to 0%.
               </Text>
             )}
 
             <BillInput label="Bill (tipped on)" value={bill} onChangeText={setBill} />
-            <BillInput label="Tax & fees (not tipped)" value={tax} onChangeText={setTax} small />
+            <BillInput label="Tax & fees" value={tax} onChangeText={setTax} small />
 
             {reading && reading.candidates.length > 0 && (
               <>
@@ -164,7 +165,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
                       onPress={() => setBill(amount.toFixed(2))}
                       accessibilityRole="button"
                     >
-                      <Text style={styles.chipText}>${amount.toFixed(2)}</Text>
+                      <Text style={styles.chipText}>{money.format(amount)}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>

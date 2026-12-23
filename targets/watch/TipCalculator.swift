@@ -13,6 +13,17 @@ enum RoundingTarget: String, CaseIterable {
     case person = "Each share"
 }
 
+/// Formats amounts in the region's currency, always with two decimals because
+/// the calculation works in cents. Matches src/utils/money.ts on the phone.
+enum Money {
+    static func format(_ amount: Double, locale: Locale = .current) -> String {
+        let code = locale.currency?.identifier ?? "USD"
+        // Anything that rounds to 0.00 shows as 0, never "-$0.00".
+        let value = abs(amount) < 0.005 ? 0 : amount
+        return value.formatted(.currency(code: code).precision(.fractionLength(2)).locale(locale))
+    }
+}
+
 /// What the tip percentage applies to: the bill alone, or the bill plus tax & fees.
 enum TipBase: String, CaseIterable {
     case beforeTax = "Before tax"

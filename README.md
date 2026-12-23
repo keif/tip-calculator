@@ -10,6 +10,7 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
 ## Features
 
 - **Bill input** with a numeric keypad and a clear button
+- **Local currency:** amounts use the currency and number style of the device's region, on the phone and the watch
 - **Receipt scanning** (iPhone): photograph or pick a receipt and the app reads the
   subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
   total and, unless you choose to tip after tax, not tipped on. The text is read on the phone with Apple Vision and

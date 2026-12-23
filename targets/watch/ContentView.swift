@@ -98,12 +98,8 @@ struct ContentView: View {
     }
 
     private var displayAmount: String {
-        if inputString.isEmpty {
-            return "$0.00"
-        }
         let cents = Int(inputString) ?? 0
-        let dollars = Double(cents) / 100.0
-        return String(format: "$%.2f", dollars)
+        return Money.format(Double(cents) / 100.0)
     }
 
     private func appendDigit(_ digit: String) {
@@ -251,7 +247,7 @@ struct ResultsView: View {
     }
 
     private func currency(_ amount: Double) -> String {
-        String(format: "$%.2f", amount)
+        Money.format(amount)
     }
 }
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { PEOPLE } from '../constants';
 import { COLORS, FONTS } from '../constants/theme';
+import { money } from '../utils/money';
 
 interface PeopleStepperProps {
   value: number;
@@ -16,7 +17,7 @@ export function PeopleStepper({ value, onValueChange, perPersonAmount }: PeopleS
   return (
     <View style={styles.container}>
       <Text style={styles.share} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
-        {value === 1 ? 'Just Jason' : `$${perPersonAmount.toFixed(2)} each`}
+        {value === 1 ? 'Just Jason' : `${money.format(perPersonAmount)} each`}
       </Text>
       <TouchableOpacity
         style={[styles.button, !canDecrement && styles.buttonDisabled]}
