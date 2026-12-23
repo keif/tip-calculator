@@ -19,16 +19,26 @@ final class RoundingPreferenceTests: XCTestCase {
         let calculator = TipCalculator(defaults: defaults)
         XCTAssertEqual(calculator.roundingMode, .none)
         XCTAssertEqual(calculator.roundingTarget, .tip)
+        XCTAssertEqual(calculator.tipBase, .beforeTax)
     }
 
     func testRemembersTheLastChoice() {
         let first = TipCalculator(defaults: defaults)
         first.roundingMode = .up
         first.roundingTarget = .person
+        first.tipBase = .afterTax
 
         let next = TipCalculator(defaults: defaults)
         XCTAssertEqual(next.roundingMode, .up)
         XCTAssertEqual(next.roundingTarget, .person)
+        XCTAssertEqual(next.tipBase, .afterTax)
+    }
+
+    func testUnknownTipOnChoiceTipsBeforeTax() {
+        for value in ["sideways", "", "After tax"] {
+            defaults.set(value, forKey: "tipBase")
+            XCTAssertEqual(TipCalculator(defaults: defaults).tipBase, .beforeTax, value)
+        }
     }
 
     func testIgnoresUnknownOrDamagedValues() {

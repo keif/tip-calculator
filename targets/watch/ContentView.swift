@@ -274,6 +274,17 @@ struct SettingsView: View {
                 }
             }
 
+            // Tax only arrives with a scanned receipt; without it both choices tip the same.
+            if calculator.taxAmount > 0 {
+                Section("Tip on") {
+                    Picker("Tip on", selection: $calculator.tipBase) {
+                        ForEach(TipBase.allCases, id: \.self) { base in
+                            Text(base.rawValue).tag(base)
+                        }
+                    }
+                }
+            }
+
             Section("Split") {
                 Stepper(value: $calculator.people, in: TipCalculator.peopleRange) {
                     Text(calculator.people == 1 ? "Just Jason" : "\(calculator.people) people")

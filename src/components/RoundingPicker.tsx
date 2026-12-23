@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { RoundingMode, RoundingTarget } from '../types';
-import { ROUNDING_OPTIONS, ROUNDING_TARGET_OPTIONS } from '../constants';
+import { RoundingMode, RoundingTarget, TipBase } from '../types';
+import { ROUNDING_OPTIONS, ROUNDING_TARGET_OPTIONS, TIP_BASE_OPTIONS } from '../constants';
 import { COLORS, FONTS } from '../constants/theme';
 
 interface RoundingPickerProps {
@@ -57,6 +57,20 @@ export function RoundingPicker({ mode, onModeChange, target, onTargetChange }: R
       <View style={styles.rows}>
         <Choices label="Round how" options={ROUNDING_OPTIONS} selected={mode} onSelect={onModeChange} />
         <Choices label="Round what" options={ROUNDING_TARGET_OPTIONS} selected={target} onSelect={onTargetChange} />
+      </View>
+    </View>
+  );
+}
+
+/** "Tip on before tax / after tax". Only worth showing when there's tax. */
+export function TipBasePicker({ value, onChange }: { value: TipBase; onChange: (value: TipBase) => void }) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.label} maxFontSizeMultiplier={1.2}>
+        Tip on
+      </Text>
+      <View style={styles.rows}>
+        <Choices label="Tip on" options={TIP_BASE_OPTIONS} selected={value} onSelect={onChange} />
       </View>
     </View>
   );

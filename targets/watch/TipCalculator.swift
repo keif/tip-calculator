@@ -13,13 +13,19 @@ enum RoundingTarget: String, CaseIterable {
     case person = "Each share"
 }
 
+/// What the tip percentage applies to: the bill alone, or the bill plus tax & fees.
+enum TipBase: String, CaseIterable {
+    case beforeTax = "Before tax"
+    case afterTax = "After tax"
+}
+
 /// Tip model for the watch. Must stay in sync with src/utils/calculateTip.ts;
 /// TESTCASES.md is the contract both implement.
 class TipCalculator: ObservableObject {
     static let peopleRange = 1...20
 
     @Published var billAmount: Double = 0
-    /// Tax & fees: owed but not tipped on (TESTCASES.md rows 26–32). There's no
+    /// Tax & fees: owed, and tipped on only after tax (TESTCASES.md rows 26–37). There's no
     /// keypad entry for it; it only arrives with a receipt scanned on the phone.
     @Published var taxAmount: Double = 0
     @Published var tipPercentage: Double = 20
@@ -31,10 +37,14 @@ class TipCalculator: ObservableObject {
     @Published var roundingTarget: RoundingTarget = .tip {
         didSet { defaults.set("\(roundingTarget)", forKey: Self.targetKey) }
     }
+    @Published var tipBase: TipBase = .beforeTax {
+        didSet { defaults.set("\(tipBase)", forKey: Self.tipBaseKey) }
+    }
     @Published var people: Int = 1
 
     private static let modeKey = "roundingMode"
     private static let targetKey = "roundingTarget"
+    private static let tipBaseKey = "tipBase"
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -43,6 +53,8 @@ class TipCalculator: ObservableObject {
         let target = defaults.string(forKey: Self.targetKey)
         roundingMode = RoundingMode.allCases.first { "\($0)" == mode } ?? .none
         roundingTarget = RoundingTarget.allCases.first { "\($0)" == target } ?? .tip
+        let base = defaults.string(forKey: Self.tipBaseKey)
+        tipBase = TipBase.allCases.first { "\($0)" == base } ?? .beforeTax
     }
 
     var tipAmount: Double { result.tip }
@@ -53,7 +65,7 @@ class TipCalculator: ObservableObject {
     private var result: (tip: Double, total: Double, perPerson: Double) {
         let bill = billAmount
         let tax = max(0, taxAmount)
-        let rawTip = bill * (tipPercentage / 100)
+        let rawTip = (tipBase == .afterTax ? bill + tax : bill) * (tipPercentage / 100)
         // What's owed before the tip; every clamp below keeps the total at or above it.
         let base = bill + tax
         // Fewer than 1 person would divide by zero; treat it as 1.

@@ -7,6 +7,9 @@ release is in the README under [Releasing](README.md#releasing).
 
 ## [1.2.1] - Unreleased
 
+### Added
+- Tip on the bill before tax, as before, or after tax. The choice shows once there's tax & fees, and each device remembers it.
+
 ### Changed
 - The phone and watch remember how you round, and what, instead of starting at "none" and "just the tip" every time.
 

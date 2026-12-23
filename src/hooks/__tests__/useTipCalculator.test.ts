@@ -26,10 +26,11 @@ beforeEach(() => {
 
 describe('remembered rounding', () => {
   it('starts with the saved choice, without saving it again', async () => {
-    load.mockResolvedValue({ mode: 'up', target: 'total' });
+    load.mockResolvedValue({ mode: 'up', target: 'total', tipBase: 'afterTax' });
     const { result } = await renderHook(() => useTipCalculator());
     await waitFor(() => expect(result.current.roundingMode).toBe('up'));
     expect(result.current.roundingTarget).toBe('total');
+    expect(result.current.tipBase).toBe('afterTax');
     expect(save).not.toHaveBeenCalled();
   });
 
@@ -47,25 +48,38 @@ describe('remembered rounding', () => {
     const { result } = await renderHook(() => useTipCalculator());
     await act(async () => result.current.setRoundingTarget('person'));
     await act(async () => result.current.setRoundingMode('down'));
-    expect(save).toHaveBeenLastCalledWith({ mode: 'down', target: 'person' });
+    expect(save).toHaveBeenLastCalledWith({ mode: 'down', target: 'person', tipBase: 'beforeTax' });
   });
 
   it('lets a tap made before the saved choice loads win', async () => {
     const finish = slowLoad();
     const { result } = await renderHook(() => useTipCalculator());
     await act(async () => result.current.setRoundingMode('down'));
-    await finish({ mode: 'up', target: 'total' });
+    await finish({ mode: 'up', target: 'total', tipBase: 'afterTax' });
     expect(result.current.roundingMode).toBe('down');
     expect(result.current.roundingTarget).toBe('tip');
-    expect(save).toHaveBeenLastCalledWith({ mode: 'down', target: 'tip' });
+    expect(save).toHaveBeenLastCalledWith({ mode: 'down', target: 'tip', tipBase: 'beforeTax' });
+  });
+
+  it('remembers tipping after tax, and uses it in the tip', async () => {
+    load.mockResolvedValue(null);
+    const { result } = await renderHook(() => useTipCalculator());
+    await act(async () => {
+      result.current.setBillAmount('40');
+      result.current.setTaxAmount('10');
+    });
+    expect(result.current.tipAmount).toBeCloseTo(8, 9);
+    await act(async () => result.current.setTipBase('afterTax'));
+    expect(result.current.tipAmount).toBeCloseTo(10, 9);
+    expect(save).toHaveBeenLastCalledWith({ mode: 'none', target: 'tip', tipBase: 'afterTax' });
   });
 
   it('saves a tap on the choice that is already selected', async () => {
     const finish = slowLoad();
     const { result } = await renderHook(() => useTipCalculator());
     await act(async () => result.current.setRoundingMode('none'));
-    await finish({ mode: 'up', target: 'total' });
+    await finish({ mode: 'up', target: 'total', tipBase: 'afterTax' });
     expect(result.current.roundingMode).toBe('none');
-    expect(save).toHaveBeenLastCalledWith({ mode: 'none', target: 'tip' });
+    expect(save).toHaveBeenLastCalledWith({ mode: 'none', target: 'tip', tipBase: 'beforeTax' });
   });
 });

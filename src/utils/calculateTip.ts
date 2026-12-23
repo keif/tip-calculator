@@ -1,4 +1,4 @@
-import { RoundingMode, RoundingTarget, TipCalculation } from '../types';
+import { RoundingMode, RoundingTarget, TipBase, TipCalculation } from '../types';
 import { applyRounding } from './rounding';
 
 /**
@@ -21,11 +21,12 @@ export function calculateTip(
   roundingTarget: RoundingTarget,
   people: number = 1,
   taxAmount: string = '',
+  tipBase: TipBase = 'beforeTax',
 ): TipCalculation {
   const bill = parseFloat(billAmount) || 0;
-  // Tax & fees are owed but not tipped on (TESTCASES.md rows 26–32).
+  // Tax & fees are owed, and tipped on only after tax (TESTCASES.md rows 26–37).
   const tax = Math.max(0, parseFloat(taxAmount) || 0);
-  const rawTip = bill * (tipPercentage / 100);
+  const rawTip = (tipBase === 'afterTax' ? bill + tax : bill) * (tipPercentage / 100);
   // What's owed before the tip; every clamp below keeps the total at or above it.
   const base = bill + tax;
   // Fewer than 1 person (or NaN) would divide by zero; treat it as 1.

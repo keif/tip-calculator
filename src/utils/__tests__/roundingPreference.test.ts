@@ -19,8 +19,15 @@ function memoryStore(initial: string | null = null) {
 describe('rounding preference', () => {
   it('loads what was saved', async () => {
     const store = memoryStore();
-    await saveRoundingPreference({ mode: 'up', target: 'person' }, store);
-    expect(await loadRoundingPreference(store)).toEqual({ mode: 'up', target: 'person' });
+    await saveRoundingPreference({ mode: 'up', target: 'person', tipBase: 'afterTax' }, store);
+    expect(await loadRoundingPreference(store)).toEqual({ mode: 'up', target: 'person', tipBase: 'afterTax' });
+  });
+
+  it('tips before tax when the tip-on choice is missing or unrecognised', async () => {
+    for (const tipBase of [undefined, null, '', 'sideways', '<img onerror=alert(1)>']) {
+      const store = memoryStore(JSON.stringify({ mode: 'down', target: 'total', tipBase }));
+      expect(await loadRoundingPreference(store)).toEqual({ mode: 'down', target: 'total', tipBase: 'beforeTax' });
+    }
   });
 
   it('has nothing on a first launch', async () => {
@@ -53,6 +60,6 @@ describe('rounding preference', () => {
       setItem: () => Promise.reject(new Error('disk')),
     };
     expect(await loadRoundingPreference(broken)).toBeNull();
-    await expect(saveRoundingPreference({ mode: 'down', target: 'tip' }, broken)).resolves.toBeUndefined();
+    await expect(saveRoundingPreference({ mode: 'down', target: 'tip', tipBase: 'beforeTax' }, broken)).resolves.toBeUndefined();
   });
 });

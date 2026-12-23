@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { RoundingMode, RoundingTarget } from '../../types';
+import { RoundingMode, RoundingTarget, TipBase } from '../../types';
 import { calculateTip } from '../calculateTip';
 
 // Mirrors the table in TESTCASES.md row for row. Add or change a row there
@@ -55,24 +55,29 @@ describe('calculateTip — TESTCASES.md contract', () => {
   });
 });
 
-// TESTCASES.md rows 26–32: tax & fees (phone only).
-type TaxRow = [number, string, string, number, number, RoundingTarget, RoundingMode, number, number, number];
+// TESTCASES.md rows 26–37: tax & fees. Rows 33–37 tip after tax.
+type TaxRow = [number, string, string, number, number, RoundingTarget, RoundingMode, number, number, number, TipBase];
 const TAX_CASES: TaxRow[] = [
   // #   bill      tax     tip% ppl target    mode    tip    total   each
-  [26, '40.00', '3.20', 20, 1, 'tip', 'none', 8.0, 51.2, 51.2],
-  [27, '42.75', '3.53', 20, 1, 'total', 'up', 8.72, 55.0, 55.0],
-  [28, '42.75', '3.53', 20, 3, 'person', 'up', 10.72, 57.0, 19.0],
-  [29, '50.40', '4.00', 0, 1, 'total', 'up', 0.0, 54.4, 54.4],
-  [30, '5.90', '0.50', 1, 1, 'total', 'down', 0.0, 6.4, 6.4],
-  [31, '100.00', '8.25', 18, 3, 'tip', 'none', 18.0, 126.25, 42.09],
-  [32, '5.90', '0.50', 1, 2, 'person', 'down', 0.0, 6.4, 3.2],
+  [26, '40.00', '3.20', 20, 1, 'tip', 'none', 8.0, 51.2, 51.2, 'beforeTax'],
+  [27, '42.75', '3.53', 20, 1, 'total', 'up', 8.72, 55.0, 55.0, 'beforeTax'],
+  [28, '42.75', '3.53', 20, 3, 'person', 'up', 10.72, 57.0, 19.0, 'beforeTax'],
+  [29, '50.40', '4.00', 0, 1, 'total', 'up', 0.0, 54.4, 54.4, 'beforeTax'],
+  [30, '5.90', '0.50', 1, 1, 'total', 'down', 0.0, 6.4, 6.4, 'beforeTax'],
+  [31, '100.00', '8.25', 18, 3, 'tip', 'none', 18.0, 126.25, 42.09, 'beforeTax'],
+  [32, '5.90', '0.50', 1, 2, 'person', 'down', 0.0, 6.4, 3.2, 'beforeTax'],
+  [33, '40.00', '3.20', 20, 1, 'tip', 'none', 8.64, 51.84, 51.84, 'afterTax'],
+  [34, '42.75', '3.53', 20, 1, 'total', 'up', 9.72, 56.0, 56.0, 'afterTax'],
+  [35, '42.75', '3.53', 20, 3, 'person', 'down', 7.72, 54.0, 18.0, 'afterTax'],
+  [36, '100.00', '8.25', 18, 3, 'tip', 'none', 19.485, 127.735, 42.58, 'afterTax'],
+  [37, '40.00', '0.00', 20, 1, 'tip', 'none', 8.0, 48.0, 48.0, 'afterTax'],
 ];
 
-describe('calculateTip — tax & fees (TESTCASES.md rows 26–32)', () => {
+describe('calculateTip — tax & fees (TESTCASES.md rows 26–37)', () => {
   it.each(TAX_CASES)(
     'row %i: bill %p + tax %p @ %i%% ÷ %i, round %s/%s → tip %d, total %d, each %d',
-    (_row, bill, tax, pct, people, target, mode, expectedTip, expectedTotal, expectedEach) => {
-      const result = calculateTip(bill, pct, mode, target, people, tax);
+    (_row, bill, tax, pct, people, target, mode, expectedTip, expectedTotal, expectedEach, tipBase) => {
+      const result = calculateTip(bill, pct, mode, target, people, tax, tipBase);
       expect(result.tipAmount).toBeCloseTo(expectedTip, DIGITS);
       expect(result.totalAmount).toBeCloseTo(expectedTotal, DIGITS);
       expect(result.perPersonAmount).toBeCloseTo(expectedEach, DIGITS);
@@ -85,9 +90,15 @@ describe('calculateTip — tax & fees (TESTCASES.md rows 26–32)', () => {
     );
   });
 
-  it('never tips on the tax', () => {
-    const withTax = calculateTip('40.00', 20, 'none', 'tip', 1, '100.00');
-    expect(withTax.tipAmount).toBeCloseTo(8, DIGITS);
+  it('tips on the tax only after tax', () => {
+    expect(calculateTip('40.00', 20, 'none', 'tip', 1, '100.00').tipAmount).toBeCloseTo(8, DIGITS);
+    expect(calculateTip('40.00', 20, 'none', 'tip', 1, '100.00', 'afterTax').tipAmount).toBeCloseTo(28, DIGITS);
+  });
+
+  it.each(['', '0', 'abc', '-5'])('after tax, treats tax %p as 0', (tax) => {
+    expect(calculateTip('42.75', 20, 'up', 'person', 3, tax, 'afterTax')).toEqual(
+      calculateTip('42.75', 20, 'up', 'person', 3),
+    );
   });
 });
 
