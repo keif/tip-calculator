@@ -1,4 +1,4 @@
-export const TIP_SLIDER = {
+export const TIP_PERCENT = {
   MIN: 0,
   MAX: 30,
   DEFAULT: 20,
@@ -6,13 +6,20 @@ export const TIP_SLIDER = {
 } as const;
 
 export const ROUNDING_OPTIONS: { label: string; value: import('../types').RoundingMode }[] = [
-  { label: 'None', value: 'none' },
-  { label: 'Up', value: 'up' },
-  { label: 'Down', value: 'down' },
-  { label: 'Standard', value: 'standard' },
+  { label: 'none', value: 'none' },
+  { label: 'up', value: 'up' },
+  { label: 'down', value: 'down' },
+  { label: 'nearest', value: 'standard' },
 ];
 
 export const ROUNDING_TARGET_OPTIONS: { label: string; value: import('../types').RoundingTarget }[] = [
-  { label: 'Tip', value: 'tip' },
-  { label: 'Total', value: 'total' },
+  { label: 'just the tip', value: 'tip' },
+  { label: 'the total', value: 'total' },
+  { label: 'each share', value: 'person' },
 ];
+
+export const PEOPLE = {
+  MIN: 1,
+  MAX: 20,
+  DEFAULT: 1,
+} as const;

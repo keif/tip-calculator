@@ -1,64 +1,114 @@
+import { useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { BarlowCondensed_500Medium } from '@expo-google-fonts/barlow-condensed/500Medium';
+import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import {
   StyleSheet,
   View,
-  Text,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
-  TouchableWithoutFeedback,
-  Keyboard,
+  type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import { BillInput, TipSlider, RoundingPicker, ResultsCard } from './src/components';
+import {
+  BillInput,
+  Total,
+  TipDial,
+  PeopleStepper,
+  RoundingPicker,
+  ReceiptScanner,
+} from './src/components';
+import { COLORS } from './src/constants/theme';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
+import { sendReceiptToWatch } from './src/utils/sendReceiptToWatch';
 
 export default function App() {
   const {
     billAmount,
     setBillAmount,
+    taxAmount,
+    setTaxAmount,
     tipPercentage,
     setTipPercentage,
     roundingMode,
     setRoundingMode,
     roundingTarget,
     setRoundingTarget,
+    people,
+    setPeople,
     tipAmount,
     totalAmount,
+    perPersonAmount,
   } = useTipCalculator();
+  const billInputRef = useRef<TextInputInstance>(null);
+  // On a load error, carry on with the system font rather than a blank screen.
+  const [fontsLoaded, fontError] = useFonts({
+    BarlowCondensed_500Medium,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
+  });
+
+  if (!fontsLoaded && !fontError) return <View style={styles.safeArea} />;
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.safeArea}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardView}
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        {/* Fits without scrolling on most phones; small ones and large text scroll. */}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          alwaysBounceVertical={false}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
         >
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <ScrollView
-              contentContainerStyle={styles.scrollContent}
-              keyboardShouldPersistTaps="handled"
-            >
-              <View style={styles.container}>
-                <Text style={styles.title}>Tip Calculator</Text>
-
-                <BillInput value={billAmount} onChangeText={setBillAmount} />
-
-                <TipSlider value={tipPercentage} onValueChange={setTipPercentage} />
-
-                <RoundingPicker
-                  mode={roundingMode}
-                  onModeChange={setRoundingMode}
-                  target={roundingTarget}
-                  onTargetChange={setRoundingTarget}
+          <View>
+            <BillInput
+              value={billAmount}
+              onChangeText={setBillAmount}
+              inputRef={billInputRef}
+              accessory={
+                <ReceiptScanner
+                  onConfirm={(bill, tax) => {
+                    setBillAmount(bill);
+                    setTaxAmount(tax);
+                    sendReceiptToWatch(bill, tax);
+                  }}
+                  onNothingFound={() => billInputRef.current?.focus()}
                 />
+              }
+            />
+            <BillInput
+              label="Tax & fees (not tipped)"
+              value={taxAmount}
+              onChangeText={setTaxAmount}
+              small
+            />
+          </View>
 
-                <ResultsCard tipAmount={tipAmount} totalAmount={totalAmount} />
-              </View>
-            </ScrollView>
-          </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
-        <StatusBar style="auto" />
+          <Total totalAmount={totalAmount} tipAmount={tipAmount} tipPercentage={tipPercentage} />
+
+          <PeopleStepper
+            value={people}
+            onValueChange={setPeople}
+            perPersonAmount={perPersonAmount}
+          />
+
+          <RoundingPicker
+            mode={roundingMode}
+            onModeChange={setRoundingMode}
+            target={roundingTarget}
+            onTargetChange={setRoundingTarget}
+          />
+        </ScrollView>
+        {/* Outside the scroll view: always under your thumb, and turning never scrolls. */}
+        <TipDial
+          value={tipPercentage}
+          onValueChange={setTipPercentage}
+          tipAmount={tipAmount}
+          totalAmount={totalAmount}
+        />
+        <StatusBar style="dark" />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -67,24 +117,19 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.mint,
   },
-  keyboardView: {
+  scroll: {
     flex: 1,
   },
-  scrollContent: {
+  content: {
     flexGrow: 1,
-  },
-  container: {
-    flex: 1,
-    padding: 24,
-    paddingTop: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#333',
-    marginBottom: 32,
-    textAlign: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 12,
   },
 });

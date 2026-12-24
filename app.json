@@ -1,18 +1,25 @@
 {
   "expo": {
-    "name": "tip-calculator",
+    "name": "Just Jason's Tip",
     "slug": "tip-calculator",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ikeif.tip-calculator",
+      "appleTeamId": "6V569BWRK9",
+      "buildNumber": "2",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#8FD3BC"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -22,13 +29,24 @@
     "plugins": [
       "expo-status-bar",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Just Jason's Tip uses the camera to read the amount off a receipt. The photo stays on your phone.",
+          "photosPermission": "Just Jason's Tip reads the amount off a receipt photo you choose. The photo stays on your phone.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#8FD3BC",
+          "imageWidth": 200
         }
-      ]
+      ],
+      "expo-font",
+      "@bacons/apple-targets"
     ]
   }
 }

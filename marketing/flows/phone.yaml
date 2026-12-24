@@ -1,0 +1,32 @@
+# Scripted walk through the phone app for release screenshots and video.
+# Run by scripts/marketing.sh; OUT is the folder screenshots are saved to.
+appId: com.ikeif.tip-calculator
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "0.00"
+    index: 0
+- inputText: "55.50"
+- tapOn:
+    text: "0.00"
+    index: 1  # the tax field
+- inputText: "4.44"
+- tapOn: "Total"  # the decimal pad has no Return key; tapping away dismisses it
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/01-bill
+- swipe:
+    start: 30%, 88%
+    end: 70%, 88%
+    duration: 1200
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/02-tip
+- tapOn: "More people"
+- tapOn: "More people"
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/03-split
+- tapOn: "up"
+- tapOn: "each share"
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/04-rounding
