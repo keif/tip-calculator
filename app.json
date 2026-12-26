@@ -10,13 +10,13 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.ikeif.tip-calculator",
       "appleTeamId": "6V569BWRK9",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#8FD3BC"
