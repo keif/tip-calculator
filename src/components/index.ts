@@ -4,3 +4,4 @@ export { TipDial } from './TipDial';
 export { RoundingPicker, TipBasePicker } from './RoundingPicker';
 export { PeopleStepper } from './PeopleStepper';
 export { ReceiptScanner } from './ReceiptScanner';
+export { TipJar } from './TipJar';

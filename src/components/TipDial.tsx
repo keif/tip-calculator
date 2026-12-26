@@ -17,6 +17,8 @@ interface TipDialProps {
   onValueChange: (value: number) => void;
   tipAmount: number;
   totalAmount: number;
+  /** Closes one eye, to say thanks. */
+  wink: boolean;
 }
 
 const MAX_WIDTH = 480;
@@ -48,8 +50,8 @@ const Reeds = memo(function Reeds({ radius }: { radius: number }) {
   ));
 });
 
-function Eye({ radius, percent }: { radius: number; percent: number }) {
-  const lid = eyelid(percent) * radius * 2;
+function Eye({ radius, percent, closed = false }: { radius: number; percent: number; closed?: boolean }) {
+  const lid = (closed ? 1 : eyelid(percent)) * radius * 2;
   const pupil = radius / 2;
   return (
     <View style={{ width: radius * 2, height: radius * 2 }}>
@@ -74,7 +76,7 @@ function Eye({ radius, percent }: { radius: number; percent: number }) {
 }
 
 /** The top of a coin, sunk into the bottom of the screen. Turn it to set the tip. */
-export function TipDial({ value, onValueChange, tipAmount, totalAmount }: TipDialProps) {
+export function TipDial({ value, onValueChange, tipAmount, totalAmount, wink }: TipDialProps) {
   const { width, height: screenHeight } = useWindowDimensions();
   const radius = Math.min(width, MAX_WIDTH) * RADIUS_TO_WIDTH;
   const visible = Math.min(radius * VISIBLE, screenHeight * MAX_SCREEN_SHARE);
@@ -197,7 +199,7 @@ export function TipDial({ value, onValueChange, tipAmount, totalAmount }: TipDia
         ]}
       >
         <Eye radius={eyeRadius} percent={value} />
-        <Eye radius={eyeRadius} percent={value} />
+        <Eye radius={eyeRadius} percent={value} closed={wink} />
       </View>
     </View>
   );
