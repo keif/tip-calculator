@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
-## [1.2.1] - Unreleased
+## [1.2.1] - 2026-12-26
 
 ### Added
 - Tip on the bill before tax, as before, or after tax. The choice shows once there's tax & fees, and each device remembers it.
