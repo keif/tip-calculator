@@ -15,6 +15,7 @@ final class TipCalculatorTests: XCTestCase {
         let total: Double
         let each: Double
         var tax: Double = 0
+        var tipBase: TipBase = .beforeTax
     }
 
     private let cases: [Case] = [
@@ -53,27 +54,35 @@ final class TipCalculatorTests: XCTestCase {
         Case(row: 30, bill: 5.90, tipPercent: 1, people: 1, target: .total, mode: .down, tip: 0.00, total: 6.40, each: 6.40, tax: 0.50),
         Case(row: 31, bill: 100.00, tipPercent: 18, people: 3, target: .tip, mode: .none, tip: 18.00, total: 126.25, each: 42.09, tax: 8.25),
         Case(row: 32, bill: 5.90, tipPercent: 1, people: 2, target: .person, mode: .down, tip: 0.00, total: 6.40, each: 3.20, tax: 0.50),
+        // Tip on: after tax, so the tip covers bill + tax.
+        Case(row: 33, bill: 40.00, tipPercent: 20, people: 1, target: .tip, mode: .none, tip: 8.64, total: 51.84, each: 51.84, tax: 3.20, tipBase: .afterTax),
+        Case(row: 34, bill: 42.75, tipPercent: 20, people: 1, target: .total, mode: .up, tip: 9.72, total: 56.00, each: 56.00, tax: 3.53, tipBase: .afterTax),
+        Case(row: 35, bill: 42.75, tipPercent: 20, people: 3, target: .person, mode: .down, tip: 7.72, total: 54.00, each: 18.00, tax: 3.53, tipBase: .afterTax),
+        Case(row: 36, bill: 100.00, tipPercent: 18, people: 3, target: .tip, mode: .none, tip: 19.485, total: 127.735, each: 42.58, tax: 8.25, tipBase: .afterTax),
+        Case(row: 37, bill: 40.00, tipPercent: 20, people: 1, target: .tip, mode: .none, tip: 8.00, total: 48.00, each: 48.00, tax: 0, tipBase: .afterTax),
     ]
 
     /// 40 * 0.18 is 7.200000000000001 in binary floating point; see TESTCASES.md.
     private let accuracy = 1e-9
 
     private func calculator(bill: Double, tax: Double = 0, tipPercent: Double, people: Int = 1,
-                            target: RoundingTarget, mode: RoundingMode) -> TipCalculator {
-        let calc = TipCalculator()
+                            target: RoundingTarget, mode: RoundingMode, tipBase: TipBase = .beforeTax) -> TipCalculator {
+        // Its own store, so setting rounding here doesn't change what the watch app remembers.
+        let calc = TipCalculator(defaults: UserDefaults(suiteName: "TipCalculatorTests")!)
         calc.billAmount = bill
         calc.taxAmount = tax
         calc.tipPercentage = tipPercent
         calc.people = people
         calc.roundingTarget = target
         calc.roundingMode = mode
+        calc.tipBase = tipBase
         return calc
     }
 
     func testTestCasesTable() {
-        XCTAssertEqual(cases.count, 32, "keep in step with TESTCASES.md")
+        XCTAssertEqual(cases.count, 37, "keep in step with TESTCASES.md")
         for c in cases {
-            let calc = calculator(bill: c.bill, tax: c.tax, tipPercent: c.tipPercent, people: c.people, target: c.target, mode: c.mode)
+            let calc = calculator(bill: c.bill, tax: c.tax, tipPercent: c.tipPercent, people: c.people, target: c.target, mode: c.mode, tipBase: c.tipBase)
             XCTAssertEqual(calc.tipAmount, c.tip, accuracy: accuracy, "row \(c.row) tip")
             XCTAssertEqual(calc.totalAmount, c.total, accuracy: accuracy, "row \(c.row) total")
             XCTAssertEqual(calc.perPersonAmount, c.each, accuracy: accuracy, "row \(c.row) each")

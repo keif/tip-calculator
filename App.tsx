@@ -17,6 +17,7 @@ import {
   TipDial,
   PeopleStepper,
   RoundingPicker,
+  TipBasePicker,
   ReceiptScanner,
 } from './src/components';
 import { COLORS } from './src/constants/theme';
@@ -35,6 +36,8 @@ export default function App() {
     setRoundingMode,
     roundingTarget,
     setRoundingTarget,
+    tipBase,
+    setTipBase,
     people,
     setPeople,
     tipAmount,
@@ -79,7 +82,7 @@ export default function App() {
               }
             />
             <BillInput
-              label="Tax & fees (not tipped)"
+              label={tipBase === 'afterTax' ? 'Tax & fees (tipped)' : 'Tax & fees (not tipped)'}
               value={taxAmount}
               onChangeText={setTaxAmount}
               small
@@ -100,6 +103,9 @@ export default function App() {
             target={roundingTarget}
             onTargetChange={setRoundingTarget}
           />
+
+          {/* Both choices give the same tip with no tax, so only show it when there is some. */}
+          {parseFloat(taxAmount) > 0 && <TipBasePicker value={tipBase} onChange={setTipBase} />}
         </ScrollView>
         {/* Outside the scroll view: always under your thumb, and turning never scrolls. */}
         <TipDial
