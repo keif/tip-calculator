@@ -10,6 +10,18 @@ release is in the README under [Releasing](README.md#releasing).
 ### Added
 - An optional tip jar on iPhone and iPad: leave a tip for Jason through the App Store. It unlocks nothing and never prompts.
 
+## [1.2.1] - Unreleased
+
+### Added
+- Tip on the bill before tax, as before, or after tax. The choice shows once there's tax & fees, and each device remembers it.
+- Amounts show in the currency and number style of your region (for example 12,50 € in Germany) instead of always in dollars.
+
+### Changed
+- The phone and watch remember how you round, and what, instead of starting at "none" and "just the tip" every time.
+
+### Fixed
+- In countries that write a decimal comma, typing 12,50 into the bill or tax field no longer becomes 1250.
+
 ## [1.2.0] - 2026-12-16
 
 ### Changed

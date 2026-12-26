@@ -10,14 +10,17 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
 ## Features
 
 - **Bill input** with a numeric keypad and a clear button
+- **Local currency:** amounts use the currency and number style of the device's region, on the phone and the watch
 - **Receipt scanning** (iPhone): photograph or pick a receipt and the app reads the
   subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
-  total but not tipped on. The text is read on the phone with Apple Vision and
+  total and, unless you choose to tip after tax, not tipped on. The text is read on the phone with Apple Vision and
   nothing is uploaded; you confirm or edit the amounts before they're used.
 - **Tip dial** you turn to set 0–30% (defaults to 20%): the top of a coin, sunk into
   the bottom of the screen, whose eyes follow the tip
 - **Rounding options** applied to **just the tip**, **the total** or **each share**:
   - none, up (ceiling), down (floor) or nearest
+- **Tip on** before tax (the default) or after tax, shown once there's tax & fees
+  - Each device remembers your choice for next time
 - **Live results** showing the tip amount and the final total
 - **Tip jar** (iPhone and iPad): an optional tip for the developer, bought through the
   App Store. It unlocks nothing, and it's hidden when the store can't be reached
@@ -55,6 +58,7 @@ Both apps compute the tip identically. The rounding **target** decides what gets
 
 On the phone, **Tax & fees** is added to what's owed without being tipped on:
 `bill` in the rules above becomes `bill + tax`, except when computing the raw tip.
+Choosing **Tip on: after tax** tips on that too: `rawTip = (bill + tax) × tip%`.
 The watch has no tax keypad; tax reaches it only with a receipt scanned on the phone.
 
 A 0% tip forces the rounding mode to none in either case. See
@@ -199,7 +203,7 @@ Every PR with a user-facing change adds a line to the top section of [`CHANGELOG
 
 To cut a release:
 
-1. On a branch, replace `Unreleased` with today's date in the changelog heading. If anything has been uploaded since the last bump, bump `ios.buildNumber`, `android.versionCode` and `CURRENT_PROJECT_VERSION`. Merge it.
+1. On a branch, replace `Unreleased` with today's date in the changelog heading. If anything has been uploaded since the last bump, bump `ios.buildNumber`, `android.versionCode` and `CURRENT_PROJECT_VERSION`. Run `scripts/marketing.sh` to capture fresh screenshots, video and GIFs into `marketing/<version>/` (needs [Maestro](https://maestro.dev) and `ffmpeg`), and commit them. Merge it.
 2. Build and upload from `main`.
 3. Tag the release commit and push the tag:
 
@@ -220,3 +224,9 @@ To cut a release:
 Early proof of concept. Both apps implement the full calculation flow; remaining
 work (App Store prep, app icon, cross-device watch layout polish) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+
+---
+
+## License
+
+Copyright © 2026 Fully Baked Labs LLC. All rights reserved.

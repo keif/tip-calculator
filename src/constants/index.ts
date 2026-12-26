@@ -18,6 +18,11 @@ export const ROUNDING_TARGET_OPTIONS: { label: string; value: import('../types')
   { label: 'each share', value: 'person' },
 ];
 
+export const TIP_BASE_OPTIONS: { label: string; value: import('../types').TipBase }[] = [
+  { label: 'before tax', value: 'beforeTax' },
+  { label: 'after tax', value: 'afterTax' },
+];
+
 export const PEOPLE = {
   MIN: 1,
   MAX: 20,

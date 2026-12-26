@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { COLORS, FONTS } from '../constants/theme';
+import { money } from '../utils/money';
 
 interface TotalProps {
   totalAmount: number;
@@ -23,10 +24,10 @@ export function Total({ totalAmount, tipAmount, tipPercentage }: TotalProps) {
         adjustsFontSizeToFit
         maxFontSizeMultiplier={1}
       >
-        ${totalAmount.toFixed(2)}
+        {money.format(totalAmount)}
       </Text>
       <Text style={styles.tip} maxFontSizeMultiplier={1.3}>
-        {tipPercentage}% tip, ${tipAmount.toFixed(2)}
+        {tipPercentage}% tip, {money.format(tipAmount)}
       </Text>
     </View>
   );

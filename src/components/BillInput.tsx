@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { COLORS, FONTS } from '../constants/theme';
+import { cleanAmountInput, money } from '../utils/money';
 
 interface BillInputProps {
   value: string;
@@ -29,19 +30,12 @@ export function BillInput({
   accessory,
 }: BillInputProps) {
   const handleChange = (text: string) => {
-    // Allow only numbers and one decimal point
-    const cleaned = text.replace(/[^0-9.]/g, '');
-    // Prevent multiple decimal points
-    const parts = cleaned.split('.');
-    if (parts.length > 2) {
-      return;
-    }
-    // Limit to 2 decimal places
-    if (parts[1]?.length > 2) {
-      return;
-    }
-    onChangeText(cleaned);
+    const cleaned = cleanAmountInput(text);
+    if (cleaned !== null) onChangeText(cleaned);
   };
+  // The value is kept as "12.50"; show it with the local decimal point.
+  const shown = value.replace('.', money.decimal);
+  const placeholder = `0${money.decimal}00`;
 
   // TextInput can't shrink to fit, so step long amounts down to stay readable.
   const sizeStyle = small
@@ -49,6 +43,12 @@ export function BillInput({
     : value.length > 8
       ? styles.amountLong
       : value.length > 6 && styles.amountMedium;
+
+  const symbol = (
+    <Text style={[styles.amount, sizeStyle, !money.symbolFirst && styles.symbolAfter]} maxFontSizeMultiplier={1.2}>
+      {money.symbol}
+    </Text>
+  );
 
   const handleClear = () => {
     onChangeText('');
@@ -63,9 +63,7 @@ export function BillInput({
         {accessory}
       </View>
       <View style={styles.field}>
-        <Text style={[styles.amount, sizeStyle]} maxFontSizeMultiplier={1.2}>
-          $
-        </Text>
+        {money.symbolFirst && symbol}
         <View style={styles.inputBox}>
           {/* Hidden copy that sizes the box: TextInput's own width lags behind
               font size changes and clips the first digit. */}
@@ -76,24 +74,25 @@ export function BillInput({
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            {value || '0.00'}
+            {shown || placeholder}
           </Text>
           <TextInput
             ref={inputRef}
             accessibilityLabel={label}
             style={[styles.amount, styles.input, sizeStyle]}
-            value={value}
+            value={shown}
             onChangeText={handleChange}
             keyboardType="decimal-pad"
             // The keypad covers the coin and has no key to close it; on iOS this
             // adds a Done button above it.
             returnKeyType="done"
-            placeholder="0.00"
+            placeholder={placeholder}
             placeholderTextColor={COLORS.muted}
             selectionColor={COLORS.ink}
             maxFontSizeMultiplier={1.2}
           />
         </View>
+        {!money.symbolFirst && symbol}
         {value.length > 0 && (
           <TouchableOpacity
             onPress={handleClear}
@@ -146,6 +145,10 @@ const styles = StyleSheet.create({
   },
   amountSmall: {
     fontSize: 26,
+  },
+  // A symbol after the amount ("12,50 €") needs a gap from the underline.
+  symbolAfter: {
+    marginLeft: 6,
   },
   inputBox: {
     flexShrink: 1,

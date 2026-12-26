@@ -13,19 +13,60 @@ enum RoundingTarget: String, CaseIterable {
     case person = "Each share"
 }
 
+/// Formats amounts in the region's currency, always with two decimals because
+/// the calculation works in cents. Matches src/utils/money.ts on the phone.
+enum Money {
+    static func format(_ amount: Double, locale: Locale = .current) -> String {
+        let code = locale.currency?.identifier ?? "USD"
+        // Anything that rounds to 0.00 shows as 0, never "-$0.00".
+        let value = abs(amount) < 0.005 ? 0 : amount
+        return value.formatted(.currency(code: code).precision(.fractionLength(2)).locale(locale))
+    }
+}
+
+/// What the tip percentage applies to: the bill alone, or the bill plus tax & fees.
+enum TipBase: String, CaseIterable {
+    case beforeTax = "Before tax"
+    case afterTax = "After tax"
+}
+
 /// Tip model for the watch. Must stay in sync with src/utils/calculateTip.ts;
 /// TESTCASES.md is the contract both implement.
 class TipCalculator: ObservableObject {
     static let peopleRange = 1...20
 
     @Published var billAmount: Double = 0
-    /// Tax & fees: owed but not tipped on (TESTCASES.md rows 26–32). There's no
+    /// Tax & fees: owed, and tipped on only after tax (TESTCASES.md rows 26–37). There's no
     /// keypad entry for it; it only arrives with a receipt scanned on the phone.
     @Published var taxAmount: Double = 0
     @Published var tipPercentage: Double = 20
-    @Published var roundingMode: RoundingMode = .none
-    @Published var roundingTarget: RoundingTarget = .tip
+    // Remembered between launches. Saved by case name, so relabelling a
+    // choice doesn't lose it.
+    @Published var roundingMode: RoundingMode = .none {
+        didSet { defaults.set("\(roundingMode)", forKey: Self.modeKey) }
+    }
+    @Published var roundingTarget: RoundingTarget = .tip {
+        didSet { defaults.set("\(roundingTarget)", forKey: Self.targetKey) }
+    }
+    @Published var tipBase: TipBase = .beforeTax {
+        didSet { defaults.set("\(tipBase)", forKey: Self.tipBaseKey) }
+    }
     @Published var people: Int = 1
+
+    private static let modeKey = "roundingMode"
+    private static let targetKey = "roundingTarget"
+    private static let tipBaseKey = "tipBase"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let mode = defaults.string(forKey: Self.modeKey)
+        let target = defaults.string(forKey: Self.targetKey)
+        roundingMode = RoundingMode.allCases.first { "\($0)" == mode } ?? .none
+        roundingTarget = RoundingTarget.allCases.first { "\($0)" == target } ?? .tip
+        let base = defaults.string(forKey: Self.tipBaseKey)
+        tipBase = TipBase.allCases.first { "\($0)" == base } ?? .beforeTax
+    }
 
     var tipAmount: Double { result.tip }
     var totalAmount: Double { result.total }
@@ -35,7 +76,7 @@ class TipCalculator: ObservableObject {
     private var result: (tip: Double, total: Double, perPerson: Double) {
         let bill = billAmount
         let tax = max(0, taxAmount)
-        let rawTip = bill * (tipPercentage / 100)
+        let rawTip = (tipBase == .afterTax ? bill + tax : bill) * (tipPercentage / 100)
         // What's owed before the tip; every clamp below keeps the total at or above it.
         let base = bill + tax
         // Fewer than 1 person would divide by zero; treat it as 1.

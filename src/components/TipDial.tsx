@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { TIP_PERCENT } from '../constants';
 import { COLORS } from '../constants/theme';
+import { money } from '../utils/money';
 import { DEGREES_PER_PERCENT, eyelid, gaze, percentToAngle, pointToAngle, turnDial } from '../utils/dial';
 
 interface TipDialProps {
@@ -139,7 +140,7 @@ export function TipDial({ value, onValueChange, tipAmount, totalAmount, wink }: 
         min: TIP_PERCENT.MIN,
         max: TIP_PERCENT.MAX,
         now: value,
-        text: `${value}%, tip $${tipAmount.toFixed(2)}, total $${totalAmount.toFixed(2)}`,
+        text: `${value}%, tip ${money.format(tipAmount)}, total ${money.format(totalAmount)}`,
       }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) =>
