@@ -192,7 +192,7 @@ Every PR with a user-facing change adds a line to the top section of [`CHANGELOG
 
 To cut a release:
 
-1. On a branch, replace `Unreleased` with today's date in the changelog heading. If anything has been uploaded since the last bump, bump `ios.buildNumber`, `android.versionCode` and `CURRENT_PROJECT_VERSION`. Merge it.
+1. On a branch, replace `Unreleased` with today's date in the changelog heading. If anything has been uploaded since the last bump, bump `ios.buildNumber`, `android.versionCode` and `CURRENT_PROJECT_VERSION`. Run `scripts/marketing.sh` to capture fresh screenshots, video and GIFs into `marketing/<version>/` (needs [Maestro](https://maestro.dev) and `ffmpeg`), and commit them. Merge it.
 2. Build and upload from `main`.
 3. Tag the release commit and push the tag:
 
@@ -213,3 +213,9 @@ To cut a release:
 Early proof of concept. Both apps implement the full calculation flow; remaining
 work (App Store prep, app icon, cross-device watch layout polish) is tracked
 in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+
+---
+
+## License
+
+Copyright © 2026 Fully Baked Labs LLC. All rights reserved.
