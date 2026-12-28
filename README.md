@@ -22,6 +22,8 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
 - **Tip on** before tax (the default) or after tax, shown once there's tax & fees
   - Each device remembers your choice for next time
 - **Live results** showing the tip amount and the final total
+- **Tip jar** (iPhone and iPad): an optional tip for the developer, bought through the
+  App Store. It unlocks nothing, and it's hidden when the store can't be reached
 - **Guardrails** on rounding:
   - A 0% tip disables rounding, so a rounded total can never invent a tip
   - The total can never round below the bill (the tip can't go negative)
@@ -33,14 +35,14 @@ tip-calculator/
 ├── App.tsx                     # React Native root component
 ├── modules/receipt-ocr/        # Local Expo module: on-device receipt OCR (Apple Vision)
 ├── src/                        # React Native app source
-│   ├── components/             # BillInput, Total, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner
+│   ├── components/             # BillInput, Total, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner, TipJar
 │   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
 │   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
 │   ├── utils/parseReceipt.ts   # Picks bill/tax out of receipt text (pure, unit-tested)
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types
 │   └── constants/              # Tip limits, rounding options, theme
-├── modules/                    # Local native modules (receipt OCR, watch sync)
+├── modules/                    # Local native modules (receipt OCR, watch sync, tip jar)
 ├── targets/watch/              # watchOS app (SwiftUI), embedded in the iPhone app on prebuild
 ├── TipCalculatorWatch/         # XcodeGen project + XCTest suite for targets/watch
 ├── screens/                    # Reference screenshots
@@ -106,6 +108,15 @@ npx tsc --noEmit  # type check
 ```
 
 CI runs both on every pull request.
+
+### Tip jar
+
+The three tips are consumable in-app purchases. Their product IDs are in
+[`TipJarModule.swift`](modules/tip-jar/ios/TipJarModule.swift) and have to match App Store
+Connect. To try them without real products, open `ios/JustJasonsTip.xcworkspace` in Xcode
+after a prebuild, pick [`Tips.storekit`](modules/tip-jar/Tips.storekit) under
+**Product > Scheme > Edit Scheme > Run > Options > StoreKit Configuration**, and run from
+Xcode. Anywhere else the line stays hidden until the products exist in App Store Connect.
 
 ---
 

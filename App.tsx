@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { BarlowCondensed_500Medium } from '@expo-google-fonts/barlow-condensed/500Medium';
@@ -19,6 +19,7 @@ import {
   RoundingPicker,
   TipBasePicker,
   ReceiptScanner,
+  TipJar,
 } from './src/components';
 import { COLORS } from './src/constants/theme';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
@@ -45,6 +46,12 @@ export default function App() {
     perPersonAmount,
   } = useTipCalculator();
   const billInputRef = useRef<TextInputInstance>(null);
+  const [thanked, setThanked] = useState(false);
+  useEffect(() => {
+    if (!thanked) return;
+    const timer = setTimeout(() => setThanked(false), 4000);
+    return () => clearTimeout(timer);
+  }, [thanked]);
   // On a load error, carry on with the system font rather than a blank screen.
   const [fontsLoaded, fontError] = useFonts({
     BarlowCondensed_500Medium,
@@ -106,6 +113,8 @@ export default function App() {
 
           {/* Both choices give the same tip with no tax, so only show it when there is some. */}
           {parseFloat(taxAmount) > 0 && <TipBasePicker value={tipBase} onChange={setTipBase} />}
+
+          <TipJar thanked={thanked} onThanks={() => setThanked(true)} />
         </ScrollView>
         {/* Outside the scroll view: always under your thumb, and turning never scrolls. */}
         <TipDial
@@ -113,6 +122,7 @@ export default function App() {
           onValueChange={setTipPercentage}
           tipAmount={tipAmount}
           totalAmount={totalAmount}
+          wink={thanked}
         />
         <StatusBar style="dark" />
       </SafeAreaView>
