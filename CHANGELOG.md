@@ -10,7 +10,7 @@ release is in the README under [Releasing](README.md#releasing).
 ### Added
 - An optional tip jar on iPhone and iPad: leave a tip for Jason through the App Store. It unlocks nothing and never prompts.
 
-## [1.2.1] - Unreleased
+## [1.2.1] - 2026-12-26
 
 ### Added
 - Tip on the bill before tax, as before, or after tax. The choice shows once there's tax & fees, and each device remembers it.
