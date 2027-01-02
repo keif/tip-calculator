@@ -15,6 +15,9 @@ A small tip calculator built two ways: a cross-platform **Expo / React Native** 
   subtotal into Bill and the tax and fees into **Tax & fees**, which is added to the
   total and, unless you choose to tip after tax, not tipped on. The text is read on the phone with Apple Vision and
   nothing is uploaded; you confirm or edit the amounts before they're used.
+- **Saved receipts** (iPhone, opt-in): keeps each scanned receipt's photo and amounts in
+  the app. A saved receipt follows the tip, split and rounding on screen until another
+  scan, a new bill, a tip corrected in the list, or three hours pass.
 - **Tip dial** you turn to set 0–30% (defaults to 20%): the top of a coin, sunk into
   the bottom of the screen, whose eyes follow the tip
 - **Rounding options** applied to **just the tip**, **the total** or **each share**:
@@ -33,9 +36,11 @@ tip-calculator/
 ├── App.tsx                     # React Native root component
 ├── modules/receipt-ocr/        # Local Expo module: on-device receipt OCR (Apple Vision)
 ├── src/                        # React Native app source
-│   ├── components/             # BillInput, Total, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner
+│   ├── components/             # BillInput, Total, TipDial, PeopleStepper, RoundingPicker, ReceiptScanner, ReceiptList
 │   ├── hooks/useTipCalculator.ts   # Calculator state (React hook)
 │   ├── utils/calculateTip.ts   # Core calculation logic (pure, unit-tested)
+│   ├── hooks/useSavedReceipts.ts   # Asks about, saves and updates scanned receipts
+│   ├── utils/savedReceipts.ts  # Receipt files: one folder each in the app's Documents
 │   ├── utils/parseReceipt.ts   # Picks bill/tax out of receipt text (pure, unit-tested)
 │   ├── utils/rounding.ts       # Rounding helpers
 │   ├── types/                  # Shared TypeScript types

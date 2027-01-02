@@ -16,23 +16,27 @@ import * as ImagePicker from 'expo-image-picker';
 import ReceiptOcr from '../../modules/receipt-ocr';
 import { COLORS, FONTS } from '../constants/theme';
 import { money } from '../utils/money';
-import { groupRows, parseReceipt, ReceiptReading } from '../utils/parseReceipt';
+import { groupRows, guessPlace, parseReceipt, ReceiptReading } from '../utils/parseReceipt';
+import { discardPhoto } from '../utils/savedReceipts';
 import { BillInput } from './BillInput';
 
 interface ReceiptScannerProps {
-  /** Called only after the user has checked the amounts. */
-  onConfirm: (bill: string, tax: string) => void;
+  /** Called only after the user has checked the amounts. The photo is then the caller's to discard. */
+  onConfirm: (bill: string, tax: string, photo: string, place: string) => void;
   /** Called when nothing usable was read, so the bill field can take focus. */
   onNothingFound: () => void;
+  /** Shortens the link so another one fits beside it. */
+  compact?: boolean;
 }
 
 type Source = 'camera' | 'library';
+type Scan = ReceiptReading & { photo: string; place: string };
 
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
 
-export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProps) {
+export function ReceiptScanner({ onConfirm, onNothingFound, compact = false }: ReceiptScannerProps) {
   const [busy, setBusy] = useState(false);
-  const [reading, setReading] = useState<ReceiptReading | null>(null);
+  const [reading, setReading] = useState<Scan | null>(null);
   const [bill, setBill] = useState('');
   const [tax, setTax] = useState('');
 
@@ -48,6 +52,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
   const scan = async (source: Source) => {
     // One error boundary for permission, picker and OCR: any failure falls
     // back to typing the amount.
+    let photo: string | null = null;
     try {
       if (source === 'camera') {
         const { granted } = await ImagePicker.requestCameraPermissionsAsync();
@@ -70,15 +75,19 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
       if (result.canceled) return;
 
       setBusy(true);
-      const parsed = parseReceipt(groupRows(await ocr.recognizeText(result.assets[0].uri)));
+      photo = result.assets[0].uri;
+      const rows = groupRows(await ocr.recognizeText(photo));
+      const parsed = parseReceipt(rows);
       if (parsed.bill === null && parsed.candidates.length === 0) {
+        discardPhoto(photo);
         nothingFound("Couldn't find a total");
         return;
       }
       setBill(parsed.bill?.toFixed(2) ?? '');
       setTax(parsed.tax?.toFixed(2) ?? '');
-      setReading(parsed);
+      setReading({ ...parsed, photo, place: guessPlace(rows) });
     } catch {
+      if (photo) discardPhoto(photo);
       nothingFound("Couldn't read that photo");
     } finally {
       setBusy(false);
@@ -98,7 +107,13 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
   const hasBill = parseFloat(bill) > 0;
 
   const confirm = () => {
-    onConfirm(bill, tax);
+    if (!reading) return;
+    onConfirm(bill, tax, reading.photo, reading.place);
+    setReading(null);
+  };
+
+  const cancel = () => {
+    if (reading) discardPhoto(reading.photo);
     setReading(null);
   };
 
@@ -110,12 +125,13 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         disabled={busy}
         hitSlop={8}
         accessibilityRole="button"
+        accessibilityLabel="Scan receipt"
       >
         {busy ? (
           <ActivityIndicator color={COLORS.ink} />
         ) : (
           <Text style={styles.scanText} maxFontSizeMultiplier={1.2}>
-            Scan receipt
+            {compact ? 'Scan' : 'Scan receipt'}
           </Text>
         )}
       </TouchableOpacity>
@@ -124,7 +140,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
         visible={reading !== null}
         transparent
         animationType="slide"
-        onRequestClose={() => setReading(null)}
+        onRequestClose={cancel}
       >
         <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
           {/* Scrolls so both fields stay reachable above the keyboard on small phones. */}
@@ -175,7 +191,7 @@ export function ReceiptScanner({ onConfirm, onNothingFound }: ReceiptScannerProp
             <View style={styles.actions}>
               <TouchableOpacity
                 style={styles.secondary}
-                onPress={() => setReading(null)}
+                onPress={cancel}
                 accessibilityRole="button"
               >
                 <Text style={styles.secondaryText}>Cancel</Text>
