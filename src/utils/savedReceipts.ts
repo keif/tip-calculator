@@ -121,6 +121,17 @@ export function listReceipts(): SavedReceipt[] {
     .sort((a, b) => Date.parse(b.scannedAt) - Date.parse(a.scannedAt) || b.id.localeCompare(a.id));
 }
 
+/** Whether anything is stored, including receipts that can't be read. */
+export function hasStoredReceipts(): boolean {
+  try {
+    const folder = receiptsFolder();
+    return folder.exists && folder.list().length > 0;
+  } catch {
+    // Can't tell, so still offer to delete.
+    return true;
+  }
+}
+
 export function deleteReceipt(id: string): void {
   const folder = receiptFolder(id);
   if (folder.exists) folder.delete();

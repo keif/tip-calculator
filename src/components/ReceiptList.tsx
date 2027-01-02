@@ -4,6 +4,7 @@ import { COLORS, FONTS } from '../constants/theme';
 import {
   deleteAllReceipts,
   deleteReceipt,
+  hasStoredReceipts,
   listReceipts,
   ReceiptChanges,
   receiptAmounts,
@@ -25,6 +26,8 @@ export function ReceiptList({ saving, onSavingChange, onAmountsEdited }: Receipt
   const [receipts, setReceipts] = useState<SavedReceipt[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = receipts?.find((receipt) => receipt.id === selectedId);
+  // Damaged receipts aren't listed, but their photos must still be deletable.
+  const stored = receipts !== null && (receipts.length > 0 || hasStoredReceipts());
 
   const attempt = (action: () => void, failure: string) => {
     try {
@@ -149,11 +152,15 @@ export function ReceiptList({ saving, onSavingChange, onAmountsEdited }: Receipt
               }
               ListEmptyComponent={
                 <Text style={styles.empty}>
-                  {saving ? 'Receipts you scan will show up here.' : 'Nothing saved.'}
+                  {stored
+                    ? "Some saved receipts can't be read."
+                    : saving
+                      ? 'Receipts you scan will show up here.'
+                      : 'Nothing saved.'}
                 </Text>
               }
               ListFooterComponent={
-                receipts?.length ? (
+                stored ? (
                   <TouchableOpacity style={styles.deleteAll} onPress={confirmDeleteAll} accessibilityRole="button">
                     <Text style={styles.headerButtonText}>Delete all</Text>
                   </TouchableOpacity>

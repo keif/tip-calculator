@@ -15,6 +15,7 @@ import {
   deleteAllReceipts,
   deleteReceipt,
   discardPhoto,
+  hasStoredReceipts,
   listReceipts,
   receiptAmounts,
   receiptPhoto,
@@ -137,6 +138,28 @@ describe('damaged and unfinished receipts', () => {
     // Kept, since a later version of the app may be able to read them.
     cleanUpReceipts();
     expect(fs.readdirSync(receipts)).toHaveLength(bad.length + 2);
+  });
+
+  it('can still delete everything when only damaged receipts are left', async () => {
+    expect(hasStoredReceipts()).toBe(false);
+    const damaged = await save();
+    const { id } = await save();
+    fs.writeFileSync(`${receipts}/${damaged.id}/receipt.json`, 'not json');
+    deleteReceipt(id);
+    cleanUpReceipts();
+    expect(listReceipts()).toEqual([]);
+    expect(receiptPhoto(damaged.id)).not.toBeNull();
+    expect(hasStoredReceipts()).toBe(true);
+
+    deleteAllReceipts();
+    expect(receiptPhoto(damaged.id)).toBeNull();
+    expect(hasStoredReceipts()).toBe(false);
+  });
+
+  it('has nothing stored once the last receipt is deleted', async () => {
+    const { id } = await save();
+    deleteReceipt(id);
+    expect(hasStoredReceipts()).toBe(false);
   });
 
   it('survives closing at any point of an update', async () => {
