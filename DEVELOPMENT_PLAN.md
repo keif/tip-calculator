@@ -39,10 +39,8 @@ A simple React Native tip calculator app for iOS. Input a bill total, turn a dia
 - Preset percentage buttons (15%, 18%, 20%)
 - Dark mode support
 - Haptic feedback on the dial
-- Save scanned receipts to the device automatically
-  - Today the app deletes its copy of the photo once it's read, and PRIVACY.md says so. Update the policy in the same release.
-  - To decide: keep them in the app or in Photos, on by default or opt-in, photo only or with the bill, tip and total, and how to delete them
-- Cloud backup the user can set up (needs saved receipts first)
+- Export several saved receipts as a PDF or spreadsheet (release 2 in docs/saved-receipts.md)
+- Cloud backup the user can set up (builds on the saved receipts)
   - To decide: iCloud only (no account or server of ours) or other providers too
   - Receipts would leave the device, so PRIVACY.md and the App Store privacy answers need a review
 

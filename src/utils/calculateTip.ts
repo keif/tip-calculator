@@ -6,7 +6,7 @@ import { applyRounding } from './rounding';
  * 2.95 * 100 === 295.00000000000006, which a bare ceil would turn into 2.96.
  * Clamped at 0 so a zero total doesn't come back as -0.
  */
-function ceilToCent(value: number): number {
+export function ceilToCent(value: number): number {
   return Math.max(0, Math.ceil(value * 100 - 1e-6) / 100);
 }
 

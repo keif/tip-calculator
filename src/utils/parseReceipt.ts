@@ -188,3 +188,33 @@ export function parseReceipt(rows: string[]): ReceiptReading {
     candidates: [...candidates].sort((a, b) => b - a).slice(0, MAX_CANDIDATES),
   };
 }
+
+const PLACE_ROWS = 5;
+// Lines above the items that aren't the name: addresses, phone numbers, dates,
+// web addresses, and the receipt's own headings.
+const NOT_A_PLACE = [
+  /^\s*\d{2,}\s/,
+  /\b(street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|highway|hwy|suite|ste)\b\.?\s*(#?\d+|,|$)/i,
+  /\b[A-Z]{2}\.?,?\s+\d{5}\b/,
+  /\d{3}[\s).-]+\d{3}[\s.-]+\d{4}/,
+  /\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}/,
+  /\d:\d{2}/,
+  /www\.|https?:|\.com\b|@/i,
+  /^\W*(welcome|thank|guest|customer|receipt|invoice|check|order|table|server|cashier|host|date|time|tel|phone|dine|take|to go|copy)\b/i,
+];
+
+/**
+ * The restaurant's name: the first line at the top that reads like one, or ''
+ * when nothing does. Only a starting point, since the user can change it.
+ */
+export function guessPlace(rows: string[]): string {
+  for (const row of rows.slice(0, PLACE_ROWS)) {
+    // Names come before the items.
+    if (parseAmounts(row).length > 0) return '';
+    const letters = row.match(/\p{L}/gu)?.length ?? 0;
+    const digits = row.match(/\d/g)?.length ?? 0;
+    if (letters < 3 || digits >= letters || NOT_A_PLACE.some((pattern) => pattern.test(row))) continue;
+    return row.replace(/^[^\p{L}\d]+|[^\p{L}\d.!)]+$/gu, '').slice(0, 60);
+  }
+  return '';
+}

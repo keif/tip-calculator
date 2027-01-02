@@ -19,9 +19,11 @@ import {
   RoundingPicker,
   TipBasePicker,
   ReceiptScanner,
+  ReceiptList,
 } from './src/components';
 import { COLORS } from './src/constants/theme';
 import { useTipCalculator } from './src/hooks/useTipCalculator';
+import { useSavedReceipts } from './src/hooks/useSavedReceipts';
 import { sendReceiptToWatch } from './src/utils/sendReceiptToWatch';
 
 export default function App() {
@@ -44,6 +46,7 @@ export default function App() {
     totalAmount,
     perPersonAmount,
   } = useTipCalculator();
+  const receipts = useSavedReceipts({ tax: parseFloat(taxAmount) || 0, tip: tipAmount, people });
   const billInputRef = useRef<TextInputInstance>(null);
   // On a load error, carry on with the system font rather than a blank screen.
   const [fontsLoaded, fontError] = useFonts({
@@ -68,17 +71,32 @@ export default function App() {
           <View>
             <BillInput
               value={billAmount}
-              onChangeText={setBillAmount}
+              onChangeText={(bill) => {
+                receipts.stopFollowing();
+                setBillAmount(bill);
+              }}
               inputRef={billInputRef}
               accessory={
-                <ReceiptScanner
-                  onConfirm={(bill, tax) => {
-                    setBillAmount(bill);
-                    setTaxAmount(tax);
-                    sendReceiptToWatch(bill, tax);
-                  }}
-                  onNothingFound={() => billInputRef.current?.focus()}
-                />
+                <View style={styles.receiptLinks}>
+                  <ReceiptScanner
+                    onConfirm={(bill, tax, photo, place) => {
+                      setBillAmount(bill);
+                      setTaxAmount(tax);
+                      sendReceiptToWatch(bill, tax);
+                      receipts.confirmScan({ photo, place, bill: parseFloat(bill) });
+                    }}
+                    onNothingFound={() => billInputRef.current?.focus()}
+                    compact={receipts.preference !== 'unasked'}
+                  />
+                  {/* Nothing to see there until the first scan has asked about saving. */}
+                  {receipts.preference !== 'unasked' && (
+                    <ReceiptList
+                      saving={receipts.preference === 'on'}
+                      onSavingChange={(on) => receipts.setPreference(on ? 'on' : 'off')}
+                      onAmountsEdited={receipts.stopFollowing}
+                    />
+                  )}
+                </View>
               }
             />
             <BillInput
@@ -127,6 +145,10 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flex: 1,
+  },
+  receiptLinks: {
+    flexDirection: 'row',
+    columnGap: 14,
   },
   content: {
     flexGrow: 1,

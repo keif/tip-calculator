@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/). How to cut a
 release is in the README under [Releasing](README.md#releasing).
 
+## [Unreleased]
+
+### Added
+- Keep the receipts you scan on your iPhone, with their bill, tip and total. The app asks after your first scan.
+- A Receipts list, where you can correct the tip, add a place or note, count your share or the full total, and share or delete a receipt.
+
 ## [1.2.1] - 2026-12-26
 
 ### Added

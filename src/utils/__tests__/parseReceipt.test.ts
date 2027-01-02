@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { groupRows, parseAmounts, parseReceipt } from '../parseReceipt';
+import { groupRows, parseAmounts, guessPlace, parseReceipt } from '../parseReceipt';
 
 describe('parseAmounts', () => {
   it.each([
@@ -293,5 +293,32 @@ describe('groupRows', () => {
 
   it('handles no boxes', () => {
     expect(groupRows([])).toEqual([]);
+  });
+});
+
+describe('guessPlace', () => {
+  it.each([
+    [['BLUE DOOR CAFE', '123 Main St', 'Columbus, OH 43215'], 'BLUE DOOR CAFE'],
+    [['*** Welcome to ***', "Jason's Tacos!", '(614) 555-0100'], "Jason's Tacos!"],
+    [['123 Main Street', 'Café Zoë'], 'Café Zoë'],
+    [['12/30/2026 7:15 PM', 'Table 12', 'Server: Sam', 'The 21 Room'], 'The 21 Room'],
+    [['7-ELEVEN', 'Store 1234'], '7-ELEVEN'],
+    [['=HYPERLINK("x")', 'Burger 9.00'], 'HYPERLINK("x")'],
+  ])('reads %j as %s', (rows, place) => {
+    expect(guessPlace(rows)).toBe(place);
+  });
+
+  it.each([
+    [[]],
+    [['', '   ', '***', '-----']],
+    [['614-555-0100', 'www.example.com', '12.30.2026']],
+    [['Burger 9.00', 'BLUE DOOR CAFE']],
+    [['Guest Check', '#1042', '08:15', '99', '12', 'BLUE DOOR CAFE']],
+  ])('leaves it blank for %j', (rows) => {
+    expect(guessPlace(rows)).toBe('');
+  });
+
+  it('caps a very long line', () => {
+    expect(guessPlace(['x'.repeat(500)])).toHaveLength(60);
   });
 });
